@@ -23051,5 +23051,8 @@
   "7fb949a3145125c8": "Emparejando…",
   "7666dab2fc2f7dc1": "Heimdall es un fork no oficial basado en el código fuente de T3 Code. No envía datos de uso del producto a menos que lo actives.",
   "107ca00046d72aa5": "Heimdall es un fork no oficial basado en el código fuente de T3 Code. Los datos de uso del producto están desactivados a menos que los actives.",
-  "61e1f62a3bf8ac7f": "Ver detalles"
+  "61e1f62a3bf8ac7f": "Ver detalles",
+  "fdf7215bb8e594e3": "Continuar con el modelo de respaldo",
+  "82e4db9c7e487245": "Cuando el proveedor de un hilo se queda sin uso, continúa el hilo de inmediato con el modelo de respaldo definido en Hilos nuevos.",
+  "170cb87bb0d05a59": "uso cuota límite cambiar proveedor modelo traspaso respaldo"
 }

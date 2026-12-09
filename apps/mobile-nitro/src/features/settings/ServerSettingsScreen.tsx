@@ -735,6 +735,15 @@ export function ServerSettingsScreen() {
                     ),
                   ),
                 )}
+                {toggle(
+                  "continueLimitedThreadsOnFallback",
+                  m(msg("Continue on the fallback model")),
+                  m(
+                    msg(
+                      "When a thread's provider runs out of usage, continue the thread right away on the fallback model set under New threads.",
+                    ),
+                  ),
+                )}
               </GroupedSection>
             ) : null}
             {autoSettleRef !== null ? (

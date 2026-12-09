@@ -15015,5 +15015,7 @@
   "58e50732a57c3e94": "Usuwane po wylogowaniu z T3 Connect lub zmianie konta.",
   "5a6ecd53c23f1ef1": [["address"], " · sparowano bezpośrednio"],
   "d26940b4c84bc412": "Nie udało się sparować bezpośrednio",
-  "cf60d69dc03bf548": "Podczas parowania ta trasa została zmieniona lub usunięta."
+  "cf60d69dc03bf548": "Podczas parowania ta trasa została zmieniona lub usunięta.",
+  "fdf7215bb8e594e3": "Continue on the fallback model",
+  "82e4db9c7e487245": "When a thread's provider runs out of usage, continue the thread right away on the fallback model set under New threads."
 }

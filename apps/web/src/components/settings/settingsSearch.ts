@@ -541,6 +541,12 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("usage quota rate limit reset recover continue")],
   },
   {
+    id: "fallback-limited-threads",
+    title: msg("Continue on the fallback model"),
+    to: "/settings/threads",
+    searchTerms: [msg("usage quota rate limit switch provider model handoff backup")],
+  },
+  {
     id: "working-shelf",
     title: msg("Working section"),
     to: "/settings/general",

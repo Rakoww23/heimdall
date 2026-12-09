@@ -1,4 +1,10 @@
-import { CommandId, MessageId, type OrchestrationV2Command } from "@t3tools/contracts";
+import {
+  CommandId,
+  MessageId,
+  type ModelSelection,
+  type OrchestrationV2Command,
+} from "@t3tools/contracts";
+import { isModelSelectionProviderEnabled } from "@t3tools/shared/serverSettings";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -14,6 +20,8 @@ import * as ThreadManagement from "./ThreadManagementService.ts";
 import { routineSpan } from "@t3tools/shared/observability";
 
 export const MAX_OVERDUE_ARM_MS = 24 * 60 * 60 * 1000;
+// Turning the setting on must not move every thread a limit ever stopped.
+export const MAX_FALLBACK_AGE_MS = 10 * 60 * 1000;
 
 export function limitRecoveryCommand(
   thread: ProjectionStore.ProjectionLimitRecoveryCandidate,
@@ -79,6 +87,42 @@ export function limitRecoveryCommand(
   };
 }
 
+/** Continues a thread its provider's usage limit stopped on the fallback model, with its history. */
+export function limitFallbackCommand(
+  thread: ProjectionStore.ProjectionLimitRecoveryCandidate,
+  fallback: ModelSelection | null,
+  nowMs: number,
+): OrchestrationV2Command | null {
+  if (
+    fallback === null ||
+    thread.status !== "failed" ||
+    thread.lastErrorClass !== "usage_limit" ||
+    !thread.latestRunId ||
+    thread.archivedAt !== null ||
+    thread.settledOverride === "settled" ||
+    thread.pendingRuntimeRequest !== null ||
+    nowMs - DateTime.toEpochMillis(thread.latestRunCompletedAt ?? thread.updatedAt) >
+      MAX_FALLBACK_AGE_MS ||
+    // Already on the fallback: its own limit falls through to resume or snooze.
+    thread.modelSelection.instanceId === fallback.instanceId
+  )
+    return null;
+  const identity = `${thread.id}:${thread.latestRunId}`;
+  return {
+    type: "message.dispatch",
+    commandId: CommandId.make(`limit-fallback:${identity}`),
+    messageId: MessageId.make(`limit-fallback:${identity}`),
+    threadId: thread.id,
+    manualContinuationOfRunId: thread.latestRunId,
+    modelSelection: fallback,
+    text: "The previous model reached its usage limit. Continue where it left off.",
+    attachments: [],
+    dispatchMode: { type: "start_immediately" },
+    createdBy: "agent",
+    creationSource: "server",
+  };
+}
+
 // Events that can make a thread a candidate or change its command; streaming items cannot.
 const affectsLimitRecovery = (event: OrchestrationV2DomainEvent) =>
   event.type.startsWith("thread.") ||
@@ -94,6 +138,8 @@ const makeSweep = Effect.gen(function* () {
   const orchestrator = yield* Orchestrator.OrchestratorV2;
   const settings = yield* ServerSettings.ServerSettingsService;
   const due = DueHint.make();
+  // A switch is tried once per failed run, so a refused one cannot repeat every tick.
+  const triedFallbacks = new Set<string>();
   yield* forkParked(
     Stream.runForEach(orchestrator.streamDomainEvents, (event) =>
       affectsLimitRecovery(event) ? due.invalidate : Effect.void,
@@ -106,13 +152,34 @@ const makeSweep = Effect.gen(function* () {
     if (yield* due.isIdle(nowMs)) return;
     const readVersion = yield* due.version;
     const preferences = yield* settings.getSettings;
+    const fallback =
+      preferences.continueLimitedThreadsOnFallback &&
+      preferences.fallbackModelSelection !== null &&
+      isModelSelectionProviderEnabled(preferences, preferences.fallbackModelSelection)
+        ? preferences.fallbackModelSelection
+        : null;
     const candidates = yield* projections.getLimitRecoveryCandidates({
       now,
       autoResume: preferences.autoResumeLimitedThreads,
       snooze: preferences.snoozeLimitedThreads,
+      fallback: fallback !== null,
     });
     let acted = false;
     for (const thread of candidates) {
+      const switchCommand = limitFallbackCommand(thread, fallback, nowMs);
+      if (switchCommand !== null && !triedFallbacks.has(switchCommand.commandId)) {
+        triedFallbacks.add(switchCommand.commandId);
+        acted = true;
+        yield* threads.dispatch(switchCommand).pipe(
+          Effect.catchCause((cause) =>
+            Effect.logWarning("orchestration-v2.limit-recovery.fallback-failed", {
+              threadId: thread.id,
+              cause,
+            }),
+          ),
+        );
+        continue;
+      }
       const command = limitRecoveryCommand(
         thread,
         preferences.autoResumeLimitedThreads,

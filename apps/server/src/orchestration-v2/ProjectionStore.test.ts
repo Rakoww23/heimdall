@@ -8530,7 +8530,15 @@ it.layer(layerTest)("ProjectionStoreV2", (it) => {
             pendingRuntimeRequest: null,
             limitRecovery: sqlShell.limitRecovery,
             snoozedUntil: sqlShell.snoozedUntil,
+            modelSelection: sqlShell.modelSelection,
           });
+          const fallbackOnly = yield* store.getLimitRecoveryCandidates({
+            now,
+            autoResume: false,
+            snooze: false,
+            fallback: true,
+          });
+          assert.isDefined(fallbackOnly.find((row) => row.id === threadId));
         } else assert.isUndefined(candidate);
         assert.isUndefined(candidates.find((row) => row.id === otherThreadId));
       });

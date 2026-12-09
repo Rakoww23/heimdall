@@ -1,5 +1,10 @@
 import { assert, describe, it } from "@effect/vitest";
-import { RunId, ThreadId, type OrchestrationV2DomainEvent } from "@t3tools/contracts";
+import {
+  ProviderInstanceId,
+  RunId,
+  ThreadId,
+  type OrchestrationV2DomainEvent,
+} from "@t3tools/contracts";
 import * as Clock from "effect/Clock";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -14,7 +19,7 @@ import * as Orchestrator from "./Orchestrator.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
 import * as ThreadManagement from "./ThreadManagementService.ts";
 import * as UsageLimitRecoveryWorker from "./UsageLimitRecoveryWorker.ts";
-import { limitRecoveryCommand } from "./UsageLimitRecoveryWorker.ts";
+import { limitFallbackCommand, limitRecoveryCommand } from "./UsageLimitRecoveryWorker.ts";
 
 it.effect("idle sweeps skip SQL until the next wake time or a relevant event", () =>
   Effect.gen(function* () {
@@ -88,6 +93,10 @@ const failedThread = (failedAgoMs: number, resetAgoMs: number) => {
     pendingRuntimeRequest: null,
     limitRecovery: null,
     snoozedUntil: null,
+    modelSelection: {
+      instanceId: ProviderInstanceId.make("claude"),
+      model: "claude-sonnet-5-5",
+    },
   };
   return candidate;
 };
@@ -103,5 +112,30 @@ describe("limitRecoveryCommand arming", () => {
     const thread = failedThread(6 * HOUR_MS, HOUR_MS);
     const arm = limitRecoveryCommand(thread, true, nowMs);
     assert.equal(arm?.type, "thread.metadata.update");
+  });
+});
+
+describe("limitFallbackCommand", () => {
+  const codex = {
+    instanceId: ProviderInstanceId.make("codex"),
+    model: "gpt-6.2-sol",
+  };
+
+  it("continues the failed run on the fallback model", () => {
+    const command = limitFallbackCommand(failedThread(60_000, -HOUR_MS), codex, nowMs);
+    assert.equal(command?.type, "message.dispatch");
+    if (command?.type !== "message.dispatch") return;
+    assert.deepStrictEqual(command.modelSelection, codex);
+    assert.equal(command.manualContinuationOfRunId, RunId.make("run:limited"));
+  });
+
+  it("leaves a thread already on the fallback provider to resume or snooze", () => {
+    const thread = { ...failedThread(60_000, -HOUR_MS), modelSelection: codex };
+    assert.isNull(limitFallbackCommand(thread, codex, nowMs));
+    assert.isNull(limitFallbackCommand(failedThread(60_000, -HOUR_MS), null, nowMs));
+  });
+
+  it("leaves failures from before the last few minutes alone", () => {
+    assert.isNull(limitFallbackCommand(failedThread(HOUR_MS, -HOUR_MS), codex, nowMs));
   });
 });

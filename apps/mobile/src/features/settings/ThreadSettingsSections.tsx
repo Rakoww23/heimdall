@@ -133,6 +133,7 @@ export function AutoSettleSettingsRows(props: {
     patch: Partial<AutoSettleSettings> & {
       autoResumeLimitedThreads?: boolean;
       snoozeLimitedThreads?: boolean;
+      continueLimitedThreadsOnFallback?: boolean;
     },
   ) => props.write(patch);
 
@@ -174,6 +175,14 @@ export function AutoSettleSettingsRows(props: {
             value={uniformMobileSetting(displayTargets, "snoozeLimitedThreads")}
             disabled={disabledFor("snoozeLimitedThreads")}
             onValueChange={(value) => writeToAll({ snoozeLimitedThreads: value })}
+          />
+          <SettingsSwitchRow
+            icon="arrow.triangle.branch"
+            label={gt`Continue on the fallback model`}
+            subtitle={gt`When a thread's provider runs out of usage, continue the thread right away on the fallback model set under New threads.`}
+            value={uniformMobileSetting(displayTargets, "continueLimitedThreadsOnFallback")}
+            disabled={disabledFor("continueLimitedThreadsOnFallback")}
+            onValueChange={(value) => writeToAll({ continueLimitedThreadsOnFallback: value })}
           />
         </SettingsSection>
       ) : null}

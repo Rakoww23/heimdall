@@ -13157,5 +13157,7 @@
   "58e50732a57c3e94": "T3 Connect からサインアウトするか、アカウントを切り替えると削除されます。",
   "5a6ecd53c23f1ef1": [["address"], " · 直接ペアリング済み"],
   "d26940b4c84bc412": "直接ペアリングできませんでした",
-  "cf60d69dc03bf548": "ペアリング中にこのルートが変更または削除されました。"
+  "cf60d69dc03bf548": "ペアリング中にこのルートが変更または削除されました。",
+  "fdf7215bb8e594e3": "Continue on the fallback model",
+  "82e4db9c7e487245": "When a thread's provider runs out of usage, continue the thread right away on the fallback model set under New threads."
 }

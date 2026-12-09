@@ -13778,5 +13778,7 @@
   "58e50732a57c3e94": "Tas bort när du loggar ut från T3 Connect eller byter konto.",
   "5a6ecd53c23f1ef1": [["address"], " · parkopplad direkt"],
   "d26940b4c84bc412": "Det gick inte att parkoppla direkt",
-  "cf60d69dc03bf548": "Den här rutten ändrades eller togs bort under parkopplingen."
+  "cf60d69dc03bf548": "Den här rutten ändrades eller togs bort under parkopplingen.",
+  "fdf7215bb8e594e3": "Continue on the fallback model",
+  "82e4db9c7e487245": "When a thread's provider runs out of usage, continue the thread right away on the fallback model set under New threads."
 }

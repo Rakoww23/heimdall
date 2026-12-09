@@ -23067,5 +23067,8 @@
   "7fb949a3145125c8": "Pareando…",
   "7666dab2fc2f7dc1": "Heimdall é um fork não oficial baseado no código-fonte do T3 Code. Ele não envia dados de uso do produto a menos que você ative.",
   "107ca00046d72aa5": "Heimdall é um fork não oficial baseado no código-fonte do T3 Code. Os dados de uso do produto ficam desativados a menos que você ative.",
-  "61e1f62a3bf8ac7f": "Ver detalhes"
+  "61e1f62a3bf8ac7f": "Ver detalhes",
+  "fdf7215bb8e594e3": "Continue on the fallback model",
+  "82e4db9c7e487245": "When a thread's provider runs out of usage, continue the thread right away on the fallback model set under New threads.",
+  "170cb87bb0d05a59": "usage quota rate limit switch provider model handoff backup"
 }
