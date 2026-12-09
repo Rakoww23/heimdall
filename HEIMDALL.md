@@ -105,13 +105,23 @@ Notas:
 - El aviso de T3 "no local-model focus" se confirma en este equipo: el modelo local no sirve como agente. Su uso razonable es **Text generators** (títulos, commits) con un modelo sin modo de pensamiento; `qwen3:4b` piensa por defecto y tardó 117 s en un título. Candidatos: `gemma3:4b` o `llama3.2:3b` (no probados).
 - Prueba en Heimdall: OpenCode se añadió en **Add provider → OpenCode** con los valores por defecto; Heimdall lo marcó _Authenticated_ y listó los modelos gratuitos y el local.
 
-## Fase 3: orquestador (v1, iniciada el 2026-12-08)
+## Fase 3: orquestador (v2, jerarquía fija, 2026-12-08)
 
-Sin código nuevo en el producto: es una skill que usa las herramientas MCP que T3 Code ya da a los agentes, `orchestrator_capabilities` (proveedores y modelos disponibles) y `delegate_task` (un hijo con otro proveedor/modelo, opcionalmente en un worktree).
+Sin código nuevo en el producto: una política en `heimdall/skills/heimdall-router/SKILL.md` que usa las herramientas MCP que T3 Code ya da a los agentes, `orchestrator_capabilities` y `delegate_task`.
 
-- **Fuente:** `heimdall/skills/heimdall-router/SKILL.md`. Instalada copiándola a `~/.claude/skills/heimdall-router/` y `~/.codex/skills/heimdall-router/`; tras editarla, copiar de nuevo y usar **Restart agent session**.
-- **Uso:** en un hilo con Claude o Codex, escribir `$heimdall-router <petición>`. Conviene un orquestador barato (Haiku o Luna): coordina y delega lo pesado.
-- **Reglas de reparto** (en la skill): cuatro niveles. Gratis (modelos gratuitos de OpenCode) para leer, resumir y tareas mecánicas. Estándar (Haiku o Luna, alternando) para código normal. Fuerte (Sonnet/Opus o Sol) para arquitectura, seguridad y errores difíciles. Local (Ollama) solo para texto privado y corto. Se sube de nivel si el hijo falla y se cambia de proveedor ante un límite de cuota. Nunca se envían secretos ni código privado a modelos gratuitos.
-- **Probado:** Claude Haiku orquestando dos tareas de solo lectura las delegó en paralelo a `opencode/deepseek-v4.1-flash-free` y verificó el resultado contra el código.
-- **Límites conocidos:** los agentes no ven la cuota restante (Usage no tiene herramienta MCP), así que alternan proveedores por regla en lugar de por datos. Si hace falta, el siguiente paso es exponer los límites de Usage como herramienta MCP; eso sí es código en `apps/server/src/mcp/toolkits` y requiere los evals de `evals/README.md`.
-- Cambiar las reglas es editar la skill, no el código.
+**Jerarquía (decisión del usuario):** Claude es el líder por defecto: planifica, diseña, programa lo central y difícil, delega, supervisa e integra. Codex es el segundo al mando (funciones complementarias, errores, pruebas, refactors, revisiones, segundas opiniones) y sustituto si Claude no está disponible. Gemini/Antigravity es el especialista en investigación, documentos largos, multimodal y comparativas. Los modelos gratuitos de OpenCode y los locales de Ollama son recursos auxiliares. Las especializaciones son preferencias; el líder no cambia de forma arbitraria.
+
+**Activación por defecto (sin escribir `$heimdall-router`):**
+
+- Claude: en la instancia Claude, **Launch arguments** = `--append-system-prompt-file ~/.claude/skills/heimdall-router/SKILL.md`. El adaptador de Claude de T3 lee el archivo y lo añade al prompt de sistema en cada sesión nueva. Solo afecta a Claude dentro de Heimdall, no al Claude Code de la terminal.
+- Codex: en la instancia Codex, **Launch arguments** = `-c 'developer_instructions="…"'`, que le indica seguir la skill como segundo al mando o líder interino. Se comprobó con `codex exec` que `developer_instructions` llega al modelo.
+- Elegir otro proveedor a mano en el selector de modelo sigue funcionando igual.
+- Copias instaladas de la skill: `~/.claude/skills/heimdall-router/` y `~/.codex/skills/heimdall-router/`. Tras editarla, volver a copiar y usar **Restart agent session**. Estos ajustes viven en el perfil del servidor (`~/.t3/dev/settings.json` en desarrollo); en una instalación nueva hay que volver a ponerlos.
+
+**Traspaso Claude ↔ Codex:** T3 ya traslada el historial al cambiar de proveedor en el mismo hilo (`docs/user/portable-handoffs.md`). La skill añade el protocolo: el líder interino resume el estado al tomar el mando y deja una nota de traspaso (objetivo, hecho, pendiente, decisiones, archivos, riesgos) antes de devolverlo a Claude.
+
+**Limitaciones (sin resolver, requieren servidor):**
+
+- _Cambio automático de líder al agotar cuota:_ hoy es manual (el usuario cambia el modelo del hilo). Hacerlo automático requiere que el servidor detecte el error de límite de Claude en el turno y reenvíe el turno a Codex con traspaso portátil. Propuesta: una opción por proyecto "proveedor de respaldo" en `apps/server/src/orchestration-v2`, usando el traspaso que ya existe. No implementado: pendiente de aprobación.
+- _Cuotas:_ los agentes no ven la cuota restante (Usage no tiene herramienta MCP). La skill les prohíbe afirmar que la conocen.
+- _Aislamiento:_ un hijo de `delegate_task` se ejecuta en la misma carpeta del proyecto y puede leer todo; `target.projectId` solo funciona con entornos vinculados. Por eso la regla es técnica y no de confianza: en repos privados no se delega a modelos gratuitos. Para aislarlos de verdad haría falta un entorno vinculado separado o una carpeta de proyecto sin el código privado.
