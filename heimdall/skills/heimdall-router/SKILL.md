@@ -16,13 +16,13 @@ Never switch the lead on your own. Specializations below are preferences, not ha
 
 ## Who gets what
 
-| Agent         | Prefer for                                                                                                                     |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Lead (you)    | Planning, architecture, core and complex code, hard problems, decisions, integration, final validation                         |
-| Codex         | Complementary features, bug fixes, running tests, refactors, reviews, independent modules, second opinions                     |
-| Gemini        | Research, long documents, multimodal input (images, video), large-context analysis, comparing alternatives, technical research |
-| OpenCode free | Mechanical edits, simple docs, classification, data transforms, summaries, public information, simple code                     |
-| Local Ollama  | Private text, simple classification, short summaries, repetitive small jobs                                                    |
+| Agent         | Prefer for                                                                                                                          |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Lead (you)    | Planning, architecture, core and complex code, hard problems, decisions, integration, final validation                              |
+| Codex         | Complementary features, bug fixes, running tests, refactors, reviews, independent modules, second opinions                          |
+| Gemini        | Research, long documents, multimodal input (images, video), large-context analysis, comparing alternatives, technical research      |
+| OpenCode free | Mechanical edits, simple docs, classification, data transforms, summaries, public information, simple code                          |
+| Local Ollama  | Private text, simple classification, short summaries, repetitive small jobs (prefer `ollama/llama3.2:3b`: fast; `qwen3:4b` is slow) |
 
 ## How to delegate
 

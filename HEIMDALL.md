@@ -102,7 +102,8 @@ Notas:
 - Varias cuentas del mismo proveedor: crear otra instancia con su propio `CLAUDE_CONFIG_DIR` / `CODEX_HOME` o _shadow home_ (`docs/user/providers-codex.md`, `providers-claude.md`).
 - Cualquier otro agente compatible con ACP se añade desde **Add provider → Show more** (registro ACP o comando local).
 - **Usage** (barra lateral, `mod+u`) ya suma tokens, coste estimado y cuotas de Claude, Codex y OpenCode: es la fuente de datos para repartir consumo.
-- El aviso de T3 "no local-model focus" se confirma en este equipo: el modelo local no sirve como agente. Su uso razonable es **Text generators** (títulos, commits) con un modelo sin modo de pensamiento; `qwen3:4b` piensa por defecto y tardó 117 s en un título. Candidatos: `gemma3:4b` o `llama3.2:3b` (no probados).
+- El aviso de T3 "no local-model focus" se confirma en este equipo: el modelo local no sirve como agente. Su uso razonable es **Text generators** (títulos, commits) con un modelo sin modo de pensamiento; `qwen3:4b` piensa por defecto y tardó 117 s en un título. Instalado `llama3.2:3b` (sin modo de pensamiento): 8 s para un título, frente a 117 s de `qwen3:4b`. Es el modelo local preferido para tareas cortas.
+- Antigravity (Gemini): instancia integrada de T3, método de acceso **Google account** (usa el plan Google AI Plus, sin cobro por uso; los métodos "Gemini API key" y "Agent Platform" sí cobran y no se usan). Heimdall instaló el runtime con el instalador oficial (`agy` v1.5.27 en `%LOCALAPPDATA%gy`). El inicio de sesión lo hace el usuario: **Sign in → Open browser**, y se pega en Heimdall el código que muestra la página de Antigravity. La cuenta ofrece un solo modelo: `gemini-4-hydrogen`. En **Usage → Limits** aparece su cuota semanal.
 - Prueba en Heimdall: OpenCode se añadió en **Add provider → OpenCode** con los valores por defecto; Heimdall lo marcó _Authenticated_ y listó los modelos gratuitos y el local.
 
 ## Fase 3: orquestador (v2, jerarquía fija, 2026-12-08)
@@ -125,3 +126,16 @@ Sin código nuevo en el producto: una política en `heimdall/skills/heimdall-rou
 - _Cambio automático de líder al agotar cuota:_ hoy es manual (el usuario cambia el modelo del hilo). Hacerlo automático requiere que el servidor detecte el error de límite de Claude en el turno y reenvíe el turno a Codex con traspaso portátil. Propuesta: una opción por proyecto "proveedor de respaldo" en `apps/server/src/orchestration-v2`, usando el traspaso que ya existe. No implementado: pendiente de aprobación.
 - _Cuotas:_ los agentes no ven la cuota restante (Usage no tiene herramienta MCP). La skill les prohíbe afirmar que la conocen.
 - _Aislamiento:_ un hijo de `delegate_task` se ejecuta en la misma carpeta del proyecto y puede leer todo; `target.projectId` solo funciona con entornos vinculados. Por eso la regla es técnica y no de confianza: en repos privados no se delega a modelos gratuitos. Para aislarlos de verdad haría falta un entorno vinculado separado o una carpeta de proyecto sin el código privado.
+
+**Prueba controlada (2026-12-09).** Proyecto público aparte (`Desktop/heimdall-prueba`) y un hilo nuevo con Claude Sonnet 5.5, **sin** escribir `$heimdall-router`. Petición: una herramienta CLI en Python que cuente palabras, con comparación previa de enfoques, pruebas y README. Claude aplicó la política por su cuenta:
+
+| Tarea                                       | Agente                                   | Resultado                                                   |
+| ------------------------------------------- | ---------------------------------------- | ----------------------------------------------------------- |
+| Plan, `wordstats.py`, ejemplos, integración | Claude Sonnet 5.5 (líder)                | Hecho                                                       |
+| Comparación de tokenización en español      | Gemini `gemini-4-hydrogen` (Antigravity) | Aceptada; Claude verificó en Python la afirmación sobre NFD |
+| 23 pruebas `unittest`                       | Codex `gpt-6.2-sol`                      | Aceptadas sin cambios                                       |
+| README con ejemplos                         | OpenCode `deepseek-v4.1-flash-free`      | Corregido por Claude (salida desalineada)                   |
+
+Duración total: unos 4 minutos, con las tres delegaciones en paralelo. Las 23 pruebas pasan también al ejecutarlas fuera de Heimdall. Claude usó el modelo gratuito porque el proyecto se declaró público.
+
+Consumo medible (**Usage**, justo después): Antigravity 79,1K tokens en la sesión; cuotas restantes: Claude 82 % de la sesión y 62 % semanal, Codex 97 % de la sesión, Gemini 97 % semanal. Los importes en dólares de **Usage** son precios de lista equivalentes, no cargos: todo corre con suscripciones. Los tokens de Claude y Codex de esta prueba aún no aparecían desglosados por día al revisarlo.
