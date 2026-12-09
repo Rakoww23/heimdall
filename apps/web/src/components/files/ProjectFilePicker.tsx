@@ -20,6 +20,39 @@ import {
 } from "./ProjectFilePicker.logic";
 import { useProjectFilePickerQuery } from "./projectFilesQueryState";
 
+const INSTRUCTION_FILE_NAMES = new Set(["claude.md", "agents.md", "gemini.md"]);
+
+/** The project's agent instruction files, shallowest first, from searches for their names. */
+function useInstructionFiles(target: ActiveProjectTarget, resolve: MessageResolver) {
+  const claude = useProjectFilePickerQuery(
+    target.environmentId,
+    target.cwd,
+    "CLAUDE.md",
+    20,
+    undefined,
+    resolve,
+  );
+  const agents = useProjectFilePickerQuery(
+    target.environmentId,
+    target.cwd,
+    "AGENTS.md",
+    20,
+    undefined,
+    resolve,
+  );
+  const paths = new Set<string>();
+  for (const entry of [...claude.entries, ...agents.entries]) {
+    if (entry.kind === "file" && INSTRUCTION_FILE_NAMES.has(baseName(entry.path).toLowerCase())) {
+      paths.add(entry.path);
+    }
+  }
+  return [...paths].toSorted((left, right) => depth(left) - depth(right));
+}
+
+const baseName = (path: string) =>
+  path.slice(Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\")) + 1);
+const depth = (path: string) => path.split(/[/\\]/).length;
+
 interface ProjectFilePickerProps {
   readonly setOpen: (open: boolean) => void;
 }
@@ -97,6 +130,21 @@ function OpenProjectFilePicker(props: ProjectFilePickerProps & { target: ActiveP
   );
   const { resolvedTheme } = useTheme();
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
+  const instructionFiles = useInstructionFiles(target, messages);
+  const instructionItems: CommandPaletteActionItem[] =
+    query.trim().length > 0
+      ? []
+      : instructionFiles.slice(0, 8).map((path) => ({
+          kind: "action",
+          value: `instructions:${path}`,
+          searchTerms: [path],
+          title: baseName(path),
+          description: <span className="text-muted-foreground">{path}</span>,
+          icon: <PierreEntryIcon pathValue={path} kind="file" theme={resolvedTheme} />,
+          run: async () => {
+            useRightPanelStore.getState().openFile(target.threadRef, path);
+          },
+        }));
   const matches = getProjectFilePickerMatches(result.entries, result.matchedQuery);
   const hasMatchedQuery = /\S/.test(result.matchedQuery);
   const items: CommandPaletteActionItem[] = matches.map((match) => ({
@@ -124,9 +172,10 @@ function OpenProjectFilePicker(props: ProjectFilePickerProps & { target: ActiveP
   }));
 
   // Kept rows never re-trigger the primitive's auto-highlight event, so default to the first row.
-  const activeItemValue = items.some((item) => item.value === highlightedItemValue)
+  const allItems = [...instructionItems, ...items];
+  const activeItemValue = allItems.some((item) => item.value === highlightedItemValue)
     ? highlightedItemValue
-    : (items[0]?.value ?? null);
+    : (allItems[0]?.value ?? null);
 
   const emptyStateMessage = getEmptyStateMessage(query, result.error, result.isPending, messages);
 
@@ -138,7 +187,7 @@ function OpenProjectFilePicker(props: ProjectFilePickerProps & { target: ActiveP
       footerActionLabel={gt`Open file`}
       inputProps={{ placeholder: gt`Search files…` }}
       mode="none"
-      items={items.map((item) => item.value)}
+      items={allItems.map((item) => item.value)}
       onItemHighlighted={(value) => {
         setHighlightedItemValue(typeof value === "string" ? value : null);
       }}
@@ -151,9 +200,20 @@ function OpenProjectFilePicker(props: ProjectFilePickerProps & { target: ActiveP
       value={query}
     >
       <CommandPaletteResults
-        groups={
-          items.length > 0 ? [{ value: "project-files", label: target.projectName, items }] : []
-        }
+        groups={[
+          ...(instructionItems.length > 0
+            ? [
+                {
+                  value: "agent-instructions",
+                  label: gt`Agent instructions`,
+                  items: instructionItems,
+                },
+              ]
+            : []),
+          ...(items.length > 0
+            ? [{ value: "project-files", label: target.projectName, items }]
+            : []),
+        ]}
         highlightedItemValue={activeItemValue}
         isActionsOnly={false}
         keybindings={keybindings}
