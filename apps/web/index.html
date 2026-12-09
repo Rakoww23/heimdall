@@ -6,14 +6,14 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
     />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#0a0b10" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <script>
       (() => {
         const LIGHT_BACKGROUND = "#ffffff";
-        const DARK_BACKGROUND = "#000000";
+        const DARK_BACKGROUND = "#0a0b10";
         const CUSTOM_THEMES_STORAGE_KEY = "t3code:themes:v1";
         const ENVIRONMENT_THEMES_STORAGE_KEY = "t3code:environment-themes:v1";
         const THEME_FOLLOW_SYSTEM_STORAGE_KEY = "t3code:theme-follow-system";
@@ -26,9 +26,9 @@
             accent: "#4f46e5",
           },
           dark: {
-            background: "#000000",
-            foreground: "#f5f5f5",
-            accent: "#818cf8",
+            background: "#0a0b10",
+            foreground: "#f4f1ea",
+            accent: "#7c5cff",
           },
         };
         // These are the runtime defaults used to complete a custom palette
@@ -246,7 +246,7 @@
             storedTheme === "dark" ||
             storedTheme === "system" ||
             themeModes !== null;
-          const theme = isKnownTheme && storedTheme ? storedTheme : "system";
+          const theme = isKnownTheme && storedTheme ? storedTheme : "dark";
           const isThemed = isKnownTheme && themeModes !== null;
           const baseAppearance = customTheme ? customTheme.appearance : "light";
           const systemMode = prefersDark ? "dark" : "light";
@@ -409,8 +409,8 @@
       }
 
       html.dark body {
-        background: #000000;
-        color: #f5f5f5;
+        background: #0a0b10;
+        color: #f4f1ea;
       }
 
       #boot-shell {
@@ -442,7 +442,28 @@
       #boot-shell-logo {
         width: 64px;
         height: 64px;
-        object-fit: contain;
+      }
+
+      /* Heimdall: the guardian's eye opens once while the app boots. One-shot, never looping. */
+      #boot-shell-logo-eye {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: boot-shell-eye-open 520ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+      }
+
+      @keyframes boot-shell-eye-open {
+        from {
+          transform: scaleY(0.08);
+        }
+        to {
+          transform: scaleY(1);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #boot-shell-logo-eye {
+          animation: none;
+        }
       }
 
       #boot-shell-progress {
@@ -476,8 +497,8 @@
       }
 
       html.dark #boot-error {
-        --boot-error-fg: #f5f5f5;
-        --boot-error-bg: #000000;
+        --boot-error-fg: #f4f1ea;
+        --boot-error-bg: #0a0b10;
       }
 
       html[data-theme-selected="true"] #boot-error {
@@ -690,13 +711,36 @@
       if (desktopDisplayName) document.title = desktopDisplayName;
     </script>
     <!-- vite.config.ts stamps the web build's channel into this title. -->
-    <title>T3 Code</title>
+    <title>Heimdall</title>
   </head>
   <body>
     <div id="root">
       <div id="boot-shell">
-        <div id="boot-shell-card" aria-label="T3 Code splash screen">
-          <img id="boot-shell-logo" src="/apple-touch-icon.png" alt="T3 Code" />
+        <div id="boot-shell-card" aria-label="Heimdall splash screen">
+          <svg id="boot-shell-logo" role="img" aria-label="Heimdall" viewBox="0 0 120 120">
+            <defs>
+              <radialGradient id="boot-logo-bg" cx="50%" cy="38%" r="70%">
+                <stop offset="0" stop-color="#1A1830" />
+                <stop offset="1" stop-color="#0A0B10" />
+              </radialGradient>
+            </defs>
+            <rect width="120" height="120" rx="26" fill="url(#boot-logo-bg)" />
+            <g transform="translate(12 12) scale(0.8)">
+              <g fill="none" stroke-width="5.4">
+                <path d="M34 47 Q60 28 86 47" stroke="#7C5CFF" />
+                <path d="M34 52 Q60 33 86 52" stroke="#3B82F6" />
+                <path d="M34 57 Q60 38 86 57" stroke="#22D3EE" />
+                <path d="M34 62 Q60 43 86 62" stroke="#34D399" />
+                <path d="M34 67 Q60 48 86 67" stroke="#F5B841" />
+              </g>
+              <rect x="24" y="20" width="17" height="80" rx="3" fill="#F4F1EA" />
+              <rect x="79" y="20" width="17" height="80" rx="3" fill="#F4F1EA" />
+              <g id="boot-shell-logo-eye">
+                <path d="M48 78 Q60 68.5 72 78 Q60 87.5 48 78Z" fill="#F5B841" />
+                <circle cx="60" cy="78" r="3.1" fill="#0A0B10" />
+              </g>
+            </g>
+          </svg>
           <p id="boot-shell-progress" role="status" aria-live="polite"></p>
         </div>
       </div>
