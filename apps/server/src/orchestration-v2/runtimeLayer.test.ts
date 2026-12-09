@@ -8,7 +8,7 @@ import { WorkflowForge, unavailable as unavailableForge } from "../workflows/Wor
 import * as ThreadIssueService from "./ThreadIssueService.ts";
 import { PullRequestProviderError } from "@t3tools/source-control-core/server/PullRequestProvider";
 import { PullRequestUnavailableError, SourceControlProviderKind } from "@t3tools/contracts";
-import { limitRecoveryCommand } from "./UsageLimitRecoveryWorker.ts";
+import { limitFallbackCommand, limitRecoveryCommand } from "./UsageLimitRecoveryWorker.ts";
 import { createOrchestrationV2TurnItemVisibility } from "@t3tools/shared/orchestrationV2Timeline";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import * as SourceControlProviderRegistry from "../sourceControl/SourceControlProviderRegistry.ts";
@@ -8852,6 +8852,109 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
         assert.equal(resumed?.status, "starting");
         assert.deepEqual(resumed?.modelSelection, modelSelection);
       }),
+  );
+
+  it.effect("continues a usage-limited run on the fallback model with a new run", () =>
+    Effect.gen(function* () {
+      const orchestrator = yield* Orchestrator.OrchestratorV2;
+      const eventSink = yield* EventSink.EventSinkV2;
+      const projections = yield* ProjectionStore.ProjectionStoreV2;
+      const threadId = ThreadId.make("runtime-layer-limit-fallback");
+      const fallback = { instanceId: alternateInstanceId, model: "gpt-5.5" };
+      yield* orchestrator.dispatch({
+        type: "thread.create",
+        commandId: CommandId.make(`${threadId}:create`),
+        threadId,
+        createdBy: "user",
+        creationSource: "web",
+        projectId: ProjectId.make(`${threadId}:project`),
+        title: "Limit fallback",
+        modelSelection,
+        runtimeMode: "full-access",
+        interactionMode: "default",
+        branch: null,
+        worktreePath: process.cwd(),
+      });
+      yield* orchestrator.dispatch({
+        type: "message.dispatch",
+        commandId: CommandId.make(`${threadId}:limited`),
+        threadId,
+        messageId: MessageId.make(`${threadId}:limited`),
+        text: "limited",
+        attachments: [],
+        createdBy: "user",
+        creationSource: "web",
+        modelSelection,
+        dispatchMode: { type: "start_immediately" },
+      });
+      const [limited] = (yield* orchestrator.getThreadProjection(threadId)).runs;
+      assert.isDefined(limited);
+      const now = yield* DateTime.now;
+      yield* eventSink.write({
+        events: [
+          {
+            id: EventId.make(`${threadId}:error`),
+            type: "turn-item.updated",
+            threadId,
+            runId: limited.id,
+            nodeId: limited.rootNodeId!,
+            providerInstanceId: limited.providerInstanceId,
+            occurredAt: now,
+            payload: {
+              id: TurnItemId.make(`${threadId}:error`),
+              type: "error",
+              threadId,
+              runId: limited.id,
+              nodeId: limited.rootNodeId!,
+              providerThreadId: limited.providerThreadId,
+              providerTurnId: null,
+              nativeItemRef: null,
+              parentItemId: null,
+              ordinal: 2,
+              status: "failed",
+              title: "Usage limit",
+              startedAt: now,
+              completedAt: now,
+              updatedAt: now,
+              // Some providers report no reset time; the switch does not need one.
+              failure: {
+                class: "usage_limit",
+                message: "Usage limit reached",
+                code: "usage_limit",
+                retryable: null,
+                resetAt: null,
+              },
+            },
+          },
+          {
+            id: EventId.make(`${threadId}:failed`),
+            type: "run.updated",
+            threadId,
+            runId: limited.id,
+            providerInstanceId: limited.providerInstanceId,
+            occurredAt: now,
+            payload: { ...limited, status: "failed", completedAt: now },
+          },
+        ],
+      });
+
+      const candidate = (yield* projections.getLimitRecoveryCandidates({
+        now,
+        autoResume: false,
+        snooze: false,
+        fallback: true,
+      })).find((row) => row.id === threadId);
+      assert.isDefined(candidate);
+      const command = limitFallbackCommand(candidate, fallback, DateTime.toEpochMillis(now));
+      assert.isNotNull(command);
+      yield* orchestrator.dispatch(command);
+
+      const projection = yield* orchestrator.getThreadProjection(threadId);
+      const continued = projection.runs.find((run) => run.id !== limited.id);
+      assert.equal(continued?.status, "starting");
+      assert.equal(continued?.providerInstanceId, alternateInstanceId);
+      assert.deepEqual(projection.thread.modelSelection, fallback);
+    }),
   );
 
   it.effect.each([

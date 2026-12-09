@@ -48,7 +48,7 @@ You cannot see remaining quotas. Do not claim to know them. When a provider retu
 
 ## Handoff
 
-- **To Codex** (Claude unavailable): the user switches the thread's model to Codex. Heimdall carries the conversation over. Codex, as interim lead, first states the goal, what is done, what is pending and key decisions, then continues under this same policy.
+- **To Codex** (Claude unavailable): when Claude hits its usage limit, Heimdall moves the thread to Codex by itself (setting _Continue on the fallback model_), or the user switches the model by hand. Heimdall carries the conversation over. Codex, as interim lead, first states the goal, what is done, what is pending and key decisions, then continues under this same policy.
 - **Back to Claude**: before handing back, the interim lead writes a short handoff note in the thread: goal, done, pending, decisions, files touched, open risks. Claude reads it, confirms, and resumes as lead.
 
 ## Report
