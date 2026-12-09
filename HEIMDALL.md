@@ -140,3 +140,14 @@ Sin código nuevo en el producto: una política en `heimdall/skills/heimdall-rou
 Duración total: unos 4 minutos, con las tres delegaciones en paralelo. Las 23 pruebas pasan también al ejecutarlas fuera de Heimdall. Claude usó el modelo gratuito porque el proyecto se declaró público.
 
 Consumo medible (**Usage**, justo después): Antigravity 79,1K tokens en la sesión; cuotas restantes: Claude 82 % de la sesión y 62 % semanal, Codex 97 % de la sesión, Gemini 97 % semanal. Los importes en dólares de **Usage** son precios de lista equivalentes, no cargos: todo corre con suscripciones. Los tokens de Claude y Codex de esta prueba aún no aparecían desglosados por día al revisarlo.
+
+## Fase 4: Workspace y experiencia Claude Code (auditoría, 2026-12-09)
+
+Auditoría antes de implementar, contra `docs/user/` y el código. Conclusión: T3 Code ya trae la mayor parte. Lo que falta es sobre todo **interfaz** para datos que el servidor ya tiene.
+
+- **Ya operativo:** proyectos locales y clonados, ramas, worktrees, diffs, commits, push y pull, PRs, terminales integradas, explorador y editor de archivos, `/` (comandos reales del proveedor), `@` (archivos, hilos, proyectos, modelos), `#` (PRs), `$` (skills), adjuntos, modos de permiso (Supervised, Auto-accept edits, Auto, Full access y Plan), ventana de contexto y `/compact`, hilos persistentes, traspaso portátil, subagentes con panel **Agents**, **Usage**. Claude carga su configuración `user`, `project` y `local` (`settingSources` en `ClaudeAdapterV2.ts`), así que CLAUDE.md, hooks, plugins, comandos y subagentes propios funcionan sin código de Heimdall.
+- **Oculto:** el gestor MCP (**Settings → Tools**: añadir, editar, quitar, activar, OAuth, importar de los agentes, por proyecto) solo aparece con **Labs → MCP gateway** (`settingsNavGroups` en `settingsSearch.ts`).
+- **Datos sin interfaz:** el servidor ya descubre las skills de cada proveedor (`ServerProviderSkill`: nombre, descripción, ruta, ámbito, activa) y `disabledSkills` las oculta por entorno o proyecto. Solo se ven en el selector `$`; no hay página de skills.
+- **No existe:** crear, editar, importar o exportar skills; estado y lista de herramientas de servidores MCP stdio; visor de CLAUDE.md o AGENTS.md; tablero global de agentes; elegir carpeta destino de un clon (por verificar); variables de entorno por proyecto.
+- **Escritorio:** el diálogo nativo de Windows para elegir carpetas existe en la app Electron (`ElectronDialog.ts`), no en la web de desarrollo que usamos hoy.
+- **Codex `node_repl` y `cua_repl`:** los dos apuntan a `%LOCALAPPDATA%\OpenAI\Codex\runtimes\cua_node\6ef99b3d04073aa7\`, que ya no existe; la app de escritorio de Codex se actualizó a otra carpeta del runtime (`5c41f77a7900391c` tiene `node_repl.exe`). `node_repl` está en `~/.codex/config.toml` y `cua_repl` en la caché del plugin `unified-computer-use`. Son rutas obsoletas escritas por la app de Codex, no fallos de Heimdall. No se tocó nada.
