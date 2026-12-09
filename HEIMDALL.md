@@ -116,6 +116,7 @@ Sin código nuevo en el producto: una política en `heimdall/skills/heimdall-rou
 
 - Claude: en la instancia Claude, **Launch arguments** = `--append-system-prompt-file ~/.claude/skills/heimdall-router/SKILL.md`. El adaptador de Claude de T3 lee el archivo y lo añade al prompt de sistema en cada sesión nueva. Solo afecta a Claude dentro de Heimdall, no al Claude Code de la terminal.
 - Codex: en la instancia Codex, **Launch arguments** = `-c 'developer_instructions="…"'`, que le indica seguir la skill como segundo al mando o líder interino. Se comprobó con `codex exec` que `developer_instructions` llega al modelo.
+- Modelo por defecto de hilos nuevos: **Claude Sonnet 5.5** (Settings → Threads → New threads → Model; antes estaba en automático y resolvía a Codex). Sonnet en lugar de Opus para que la cuota del plan Pro dure; se puede cambiar ahí mismo.
 - Elegir otro proveedor a mano en el selector de modelo sigue funcionando igual.
 - Copias instaladas de la skill: `~/.claude/skills/heimdall-router/` y `~/.codex/skills/heimdall-router/`. Tras editarla, volver a copiar y usar **Restart agent session**. Estos ajustes viven en el perfil del servidor (`~/.t3/dev/settings.json` en desarrollo); en una instalación nueva hay que volver a ponerlos.
 
