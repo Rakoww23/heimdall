@@ -82,8 +82,20 @@ describe("listAgentTools", () => {
     ]);
     // Skills are one row per name across providers; one a provider turned off is not offered.
     expect(listed.skills).toEqual([
-      { name: "grill-me", providers: [claude], settingsEnabled: false, enabled: true },
-      { name: "Review", providers: [claude, codex], settingsEnabled: true, enabled: true },
+      {
+        name: "grill-me",
+        providers: [claude],
+        paths: ["/skills/grill-me"],
+        settingsEnabled: false,
+        enabled: true,
+      },
+      {
+        name: "Review",
+        providers: [claude, codex],
+        paths: ["/skills/Review", "/skills/review"],
+        settingsEnabled: true,
+        enabled: true,
+      },
     ]);
     // Sessions get the same answer the list shows.
     expect(

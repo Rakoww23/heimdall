@@ -23055,5 +23055,16 @@
   "fdf7215bb8e594e3": "Continuar con el modelo de respaldo",
   "82e4db9c7e487245": "Cuando el proveedor de un hilo se queda sin uso, continúa el hilo de inmediato con el modelo de respaldo definido en Hilos nuevos.",
   "170cb87bb0d05a59": "uso cuota límite cambiar proveedor modelo traspaso respaldo",
-  "8f7d42ff5698cda9": "Tus repositorios"
+  "8f7d42ff5698cda9": "Tus repositorios",
+  "49b3ba1730bf58b5": "skills biblioteca activar desactivar apagar claude codex opencode carpeta",
+  "979d039ad156dd98": "Las skills se activan y desactivan para todo el entorno. Selecciona Todos los proyectos para cambiarlas.",
+  "3f5eae9d3f32d8eb": ["No se pudo cambiar ", ["skill"]],
+  "203b06006ec16d07": "Skills que tus agentes encontraron en sus propias carpetas y en los proyectos de esta máquina. Si las desactivas, los agentes no las cargan. Reinicia el agente de un hilo para aplicar los cambios.",
+  "56b74515b80d312a": "Buscar skills",
+  "c9eb65d8092aaafa": "No se pudieron listar las skills",
+  "32d97216963a0097": "No se encontraron skills",
+  "011cf70f4d70e039": "Ninguna skill coincide con tu búsqueda",
+  "0e1290650c795d61": ["Mostrar ", ["skill"], " en su carpeta"],
+  "0c6db8900a4fb1b2": ["Usar ", ["skill"]],
+  "efc65defaf7c1e65": "Buscando skills…"
 }

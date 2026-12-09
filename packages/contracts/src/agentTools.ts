@@ -208,6 +208,8 @@ export const AgentToolsSkill = Schema.Struct({
   description: Schema.optionalKey(Schema.String),
   /** The provider instances whose agents can load it. */
   providers: Schema.Array(ProviderInstanceId),
+  /** Where the providers found it, for showing and opening. */
+  paths: Schema.optionalKey(Schema.Array(Schema.String)),
   settingsEnabled: Schema.Boolean,
   enabled: Schema.Boolean,
 });

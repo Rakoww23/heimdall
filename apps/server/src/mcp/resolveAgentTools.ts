@@ -84,7 +84,7 @@ export function listAgentTools(input: {
     .toSorted(byName);
   const skills = new Map<
     string,
-    { name: string; description?: string; providers: ProviderInstanceId[] }
+    { name: string; description?: string; providers: ProviderInstanceId[]; paths: string[] }
   >();
   for (const provider of input.providers) {
     const workspace = provider.workspaceSnapshots?.find((snapshot) => snapshot.cwd === input.cwd);
@@ -95,8 +95,10 @@ export function listAgentTools(input: {
         name: skill.name,
         ...(skill.description === undefined ? {} : { description: skill.description }),
         providers: [],
+        paths: [],
       };
       if (!entry.providers.includes(provider.instanceId)) entry.providers.push(provider.instanceId);
+      if (!entry.paths.includes(skill.path)) entry.paths.push(skill.path);
       skills.set(key, entry);
     }
   }

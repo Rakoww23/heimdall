@@ -23071,5 +23071,16 @@
   "fdf7215bb8e594e3": "Continue on the fallback model",
   "82e4db9c7e487245": "When a thread's provider runs out of usage, continue the thread right away on the fallback model set under New threads.",
   "170cb87bb0d05a59": "usage quota rate limit switch provider model handoff backup",
-  "8f7d42ff5698cda9": "Seus repositórios"
+  "8f7d42ff5698cda9": "Seus repositórios",
+  "49b3ba1730bf58b5": "skills biblioteca ativar desativar desligar claude codex opencode pasta",
+  "979d039ad156dd98": "As skills são ativadas e desativadas para todo o ambiente. Selecione Todos os projetos para alterá-las.",
+  "3f5eae9d3f32d8eb": ["Não foi possível alterar ", ["skill"]],
+  "203b06006ec16d07": "Skills que seus agentes encontraram nas próprias pastas e nos projetos desta máquina. Desativadas, os agentes não as carregam. Reinicie o agente de uma conversa para aplicar as mudanças.",
+  "56b74515b80d312a": "Buscar skills",
+  "c9eb65d8092aaafa": "Não foi possível listar as skills",
+  "32d97216963a0097": "Nenhuma skill encontrada",
+  "011cf70f4d70e039": "Nenhuma skill corresponde à sua busca",
+  "0e1290650c795d61": ["Mostrar ", ["skill"], " na pasta"],
+  "0c6db8900a4fb1b2": ["Usar ", ["skill"]],
+  "efc65defaf7c1e65": "Procurando skills…"
 }

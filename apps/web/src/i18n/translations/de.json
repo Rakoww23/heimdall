@@ -23130,5 +23130,16 @@
   "fdf7215bb8e594e3": "Continue on the fallback model",
   "82e4db9c7e487245": "When a thread's provider runs out of usage, continue the thread right away on the fallback model set under New threads.",
   "170cb87bb0d05a59": "usage quota rate limit switch provider model handoff backup",
-  "8f7d42ff5698cda9": "Deine Repositorys"
+  "8f7d42ff5698cda9": "Deine Repositorys",
+  "49b3ba1730bf58b5": "skills bibliothek aktivieren deaktivieren ausschalten claude codex opencode ordner",
+  "979d039ad156dd98": "Skills werden für die ganze Umgebung ein- und ausgeschaltet. Wähle Alle Projekte, um sie zu ändern.",
+  "3f5eae9d3f32d8eb": [["skill"], " konnte nicht geändert werden"],
+  "203b06006ec16d07": "Skills, die deine Agenten in ihren eigenen Ordnern und in den Projekten dieses Rechners gefunden haben. Ausgeschaltet laden Agenten sie nicht. Starte den Agenten eines Threads neu, um Änderungen zu übernehmen.",
+  "56b74515b80d312a": "Skills suchen",
+  "c9eb65d8092aaafa": "Skills konnten nicht aufgelistet werden",
+  "32d97216963a0097": "Keine Skills gefunden",
+  "011cf70f4d70e039": "Keine Skills passen zu deiner Suche",
+  "0e1290650c795d61": [["skill"], " im Ordner anzeigen"],
+  "0c6db8900a4fb1b2": [["skill"], " verwenden"],
+  "efc65defaf7c1e65": "Suche nach Skills…"
 }
