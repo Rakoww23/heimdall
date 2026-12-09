@@ -82,7 +82,8 @@ supported yet.
 
 ## Skills
 
-`"disabledSkills": ["grill-me"]` hides those skills from agents on the environment. Use each skill's
+**Settings → Skills** lists every skill your agents found, which agents load it and where it lives.
+Turn a skill off there, or set `"disabledSkills": ["grill-me"]`. Either one hides those skills from agents on the environment. Use each skill's
 exact name. Only Claude, Codex and OpenCode apply it; other agents have no way to hide one skill, so they
 can still use it.
 

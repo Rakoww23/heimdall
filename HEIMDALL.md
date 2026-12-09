@@ -151,3 +151,15 @@ Auditoría antes de implementar, contra `docs/user/` y el código. Conclusión: 
 - **No existe:** crear, editar, importar o exportar skills; estado y lista de herramientas de servidores MCP stdio; visor de CLAUDE.md o AGENTS.md; tablero global de agentes; elegir carpeta destino de un clon (por verificar); variables de entorno por proyecto.
 - **Escritorio:** el diálogo nativo de Windows para elegir carpetas existe en la app Electron (`ElectronDialog.ts`), no en la web de desarrollo que usamos hoy.
 - **Codex `node_repl` y `cua_repl`:** los dos apuntan a `%LOCALAPPDATA%\OpenAI\Codex\runtimes\cua_node\6ef99b3d04073aa7\`, que ya no existe; la app de escritorio de Codex se actualizó a otra carpeta del runtime (`5c41f77a7900391c` tiene `node_repl.exe`). `node_repl` está en `~/.codex/config.toml` y `cua_repl` en la caché del plugin `unified-computer-use`. Son rutas obsoletas escritas por la app de Codex, no fallos de Heimdall. No se tocó nada.
+
+### Fase 4: implementado (2026-12-09)
+
+- **Escritorio:** Heimdall se usa como app Electron (`vp run dev:desktop`, datos en `~/.t3/dev`). _Add project → Local folder_ abre el selector de carpetas de Windows. El servidor del escritorio no recarga código del servidor: tras cambiarlo hay que reiniciar `dev:desktop`.
+- **A · GitHub:** _Add project → GitHub repository_ lista los 100 repos más recientes de la cuenta (`gh` o token), con filtro al escribir; elegir uno pasa al paso de carpeta de destino, que ya era editable. Capacidad opcional `listRepositories` en `SourceControlProvider` (solo GitHub, REST `user/repos`) y RPC `sourceControl.listRepositories`. El móvil sigue con `owner/repo` escrito a mano.
+- **A · Carpeta nueva:** _Local folder_ con una ruta que no existe → _Create & Add_ crea la carpeta donde quieras. _New project_ (Git + README) sigue fijo en `~/.t3/projects`.
+- **B · Skills:** **Settings → Skills** lista cada skill con sus agentes, ruta, botón de carpeta e interruptor que escribe `disabledSkills` (lo aplican Claude, Codex y OpenCode). Usa `tools.list`, que ahora devuelve también `paths`. Solo web y escritorio. Textos traducidos a ES, DE, FR y PT-BR; el resto en inglés.
+- **C · MCP:** **Settings → Tools** se ve siempre; ya no depende de _Labs → MCP gateway_, que solo hace falta para el inicio de sesión de servidores HTTP.
+- **D · Instrucciones:** _Go to file_ (`Ctrl+P`) muestra primero el `CLAUDE.md` y `AGENTS.md` del proyecto; se abren en el visor y editor integrado.
+- **E · Agentes:** sin cambios. La supervisión ya existe: sección _Working_ (hilos activos de todos los proyectos), panel _Agents_ por hilo, _Usage_ y la política Claude First con cambio automático a Codex.
+
+**Pendiente o descartado por ahora:** tablero global de agentes (pantalla nueva, se consulta antes de diseñarla); crear, importar o exportar skills desde la interfaz (se puede pedir a Claude); estado y lista de herramientas de servidores MCP stdio; variables de entorno por proyecto; elegir carpeta para _New project_.
