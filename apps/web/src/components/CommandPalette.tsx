@@ -75,6 +75,7 @@ import {
   FolderPlusIcon,
   MessageSquareDashedIcon,
   LinkIcon,
+  LockIcon,
   MessageSquareIcon,
   PaletteIcon,
   RotateCcwIcon,
@@ -841,6 +842,17 @@ function OpenCommandPaletteDialog(props: {
   );
   const isRemoteProjectCloneFlow = addProjectCloneFlow !== null;
   const isRemoteProjectRepositoryStep = addProjectCloneFlow?.step === "repository";
+  const repositoryListProvider = isRemoteProjectRepositoryStep
+    ? addProjectRemoteSourceProvider(addProjectCloneFlow.source)
+    : null;
+  const repositoryList = useEnvironmentQuery(
+    addProjectCloneFlow === null || repositoryListProvider === null
+      ? null
+      : sourceControlEnvironment.repositories({
+          environmentId: addProjectCloneFlow.environmentId,
+          input: { provider: repositoryListProvider },
+        }),
+  );
   const pinnedCloneDirectoryName =
     addProjectCloneFlow?.step === "confirm"
       ? getCloneDirectoryLeafName(
@@ -2467,7 +2479,8 @@ function OpenCommandPaletteDialog(props: {
     );
   }
 
-  async function submitAddProjectCloneFlow(destinationPathInput?: string): Promise<void> {
+  /** `input` replaces the typed query: a chosen repository, or a resolved destination path. */
+  async function submitAddProjectCloneFlow(input?: string): Promise<void> {
     if (!addProjectCloneFlow) {
       return;
     }
@@ -2485,7 +2498,7 @@ function OpenCommandPaletteDialog(props: {
     }
 
     if (addProjectCloneFlow.step === "repository") {
-      const rawRepository = query.trim();
+      const rawRepository = (input ?? query).trim();
       if (rawRepository.length === 0 || isRemoteProjectLookingUp) {
         return;
       }
@@ -2571,7 +2584,7 @@ function OpenCommandPaletteDialog(props: {
       return;
     }
 
-    const rawDestination = (destinationPathInput ?? query).trim();
+    const rawDestination = (input ?? query).trim();
     if (
       !readEnvironmentScope(addProjectCloneFlow.environmentId, AuthSourceControlWriteScope) ||
       !readEnvironmentScope(addProjectCloneFlow.environmentId, AuthOrchestrationOperateScope)
@@ -2870,6 +2883,29 @@ function OpenCommandPaletteDialog(props: {
           },
         ];
 
+  const repositoryNeedle = query.trim().toLowerCase();
+  const repositoryListItems: CommandPaletteView["groups"][number]["items"] = (
+    repositoryList.data ?? []
+  )
+    .filter((repository) => repository.nameWithOwner.toLowerCase().includes(repositoryNeedle))
+    .slice(0, 50)
+    .map((repository) => ({
+      kind: "action" as const,
+      value: `repository:${repository.nameWithOwner}`,
+      searchTerms: [],
+      title: repository.nameWithOwner,
+      ...(repository.description ? { description: repository.description } : {}),
+      icon: repository.private ? (
+        <LockIcon className={ITEM_ICON_CLASS} />
+      ) : (
+        <FolderGit2Icon className={ITEM_ICON_CLASS} />
+      ),
+      keepOpen: true,
+      run: async () => {
+        await submitAddProjectCloneFlow(repository.nameWithOwner);
+      },
+    }));
+
   let displayedGroups: CommandPaletteView["groups"] = filteredGroups;
   if (newProjectFlow !== null) {
     displayedGroups = [
@@ -2878,7 +2914,10 @@ function OpenCommandPaletteDialog(props: {
       ...(newProjectExistingGroup ? [newProjectExistingGroup] : []),
     ];
   } else if (addProjectCloneFlow?.step === "repository") {
-    displayedGroups = [];
+    displayedGroups =
+      repositoryListItems.length === 0
+        ? []
+        : [{ value: "repositories", label: gt`Your repositories`, items: repositoryListItems }];
   } else if (addProjectCloneFlow?.step === "confirm") {
     displayedGroups = relativePathNeedsActiveProject ? [] : cloneDestinationBrowseGroups;
   } else if (isBrowsing || workspaceFolder !== null) {
@@ -3061,7 +3100,12 @@ function OpenCommandPaletteDialog(props: {
       return;
     }
 
-    if (addProjectCloneFlow?.step === "repository" && event.key === "Enter") {
+    // Enter on a highlighted repository picks it; otherwise it looks up what was typed.
+    if (
+      addProjectCloneFlow?.step === "repository" &&
+      event.key === "Enter" &&
+      !(highlightedItemValue?.startsWith("repository:") ?? false)
+    ) {
       event.preventDefault();
       void submitAddProjectCloneFlow();
       return;

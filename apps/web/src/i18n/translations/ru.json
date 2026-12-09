@@ -24533,5 +24533,6 @@
   "61e1f62a3bf8ac7f": "View details",
   "fdf7215bb8e594e3": "Continue on the fallback model",
   "82e4db9c7e487245": "When a thread's provider runs out of usage, continue the thread right away on the fallback model set under New threads.",
-  "170cb87bb0d05a59": "usage quota rate limit switch provider model handoff backup"
+  "170cb87bb0d05a59": "usage quota rate limit switch provider model handoff backup",
+  "8f7d42ff5698cda9": "Ваши репозитории"
 }

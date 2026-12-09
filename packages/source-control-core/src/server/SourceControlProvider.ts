@@ -9,6 +9,7 @@ import type {
   SourceControlProviderInfo,
   SourceControlProviderKind,
   SourceControlRepositoryCloneUrls,
+  SourceControlRepositoryList,
   SourceControlRepositoryVisibility,
 } from "@t3tools/contracts";
 
@@ -143,6 +144,10 @@ export class SourceControlProvider extends Context.Service<
       readonly cwd: string;
       readonly treeish: string;
     }) => Effect.Effect<Option.Option<string>>;
+    /** The signed-in account's repositories; absent where the host can't list them. */
+    readonly listRepositories?: (input: {
+      readonly cwd: string;
+    }) => Effect.Effect<SourceControlRepositoryList, SourceControlProviderError>;
     /** Strip installation mounts from remote paths; absent means use the whole path. */
     readonly repositoryNameFromRemoteUrl?: (url: string) => string | null;
     readonly refineRepositoryIdentity?: (input: {

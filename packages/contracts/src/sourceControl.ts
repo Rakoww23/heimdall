@@ -66,6 +66,22 @@ export const SourceControlRepositoryLookupInput = Schema.Struct({
 });
 export type SourceControlRepositoryLookupInput = typeof SourceControlRepositoryLookupInput.Type;
 
+export const SourceControlRepositoryListInput = Schema.Struct({
+  provider: SourceControlProviderKind,
+});
+export type SourceControlRepositoryListInput = typeof SourceControlRepositoryListInput.Type;
+
+export const SourceControlRepositorySummary = Schema.Struct({
+  nameWithOwner: TrimmedNonEmptyString,
+  description: Schema.NullOr(Schema.String),
+  private: Schema.Boolean,
+});
+export type SourceControlRepositorySummary = typeof SourceControlRepositorySummary.Type;
+
+/** The signed-in account's repositories, most recently updated first; empty where the host can't list them. */
+export const SourceControlRepositoryList = Schema.Array(SourceControlRepositorySummary);
+export type SourceControlRepositoryList = typeof SourceControlRepositoryList.Type;
+
 export const SourceControlCloneRepositoryInput = Schema.Struct({
   provider: Schema.optional(SourceControlProviderKind),
   repository: Schema.optional(TrimmedNonEmptyString),
