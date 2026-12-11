@@ -22104,5 +22104,9 @@
   "2b312f76bd0e9eb9": "Switches here apply to this project only. Select All projects to add or change servers.",
   "12d40edc95ccc4d7": "Check connection and tools",
   "e5dff540324a66e9": ["Use ", ["server"], " in this project"],
-  "a780192787ba0339": "Turn off"
+  "a780192787ba0339": "Turn off",
+  "3b7c187bf423cdc5": "New projects folder",
+  "f662aaf0161fd06d": "Where New project creates its folder. Leave empty to use Heimdall's own projects folder.",
+  "f8304cc5b589b7ba": "Reset new projects folder to default",
+  "b4d04077a08afcc6": "new project location folder directory path where created"
 }

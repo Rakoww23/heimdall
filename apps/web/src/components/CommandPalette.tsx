@@ -1238,9 +1238,14 @@ function OpenCommandPaletteDialog(props: {
     });
   };
 
-  const newProjectsRootFor = (environmentId: EnvironmentId | null): string | null =>
-    environments.find((environment) => environment.environmentId === environmentId)?.serverConfig
-      ?.newProjectsRoot ?? null;
+  const newProjectsRootFor = (environmentId: EnvironmentId | null): string | null => {
+    const serverConfig = environments.find(
+      (environment) => environment.environmentId === environmentId,
+    )?.serverConfig;
+    if (serverConfig?.newProjectsRoot === undefined) return null;
+    const chosen = serverConfig.settings.newProjectsDirectory;
+    return chosen === "" ? serverConfig.newProjectsRoot : chosen;
+  };
 
   const offeredProvidersFor = (environmentId: EnvironmentId | null) =>
     environments.find((environment) => environment.environmentId === environmentId)?.serverConfig

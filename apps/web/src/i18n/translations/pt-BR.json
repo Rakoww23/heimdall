@@ -23128,5 +23128,9 @@
   "2b312f76bd0e9eb9": "Os interruptores aqui valem só para este projeto. Escolha Todos os projetos para adicionar ou alterar servidores.",
   "12d40edc95ccc4d7": "Verificar conexão e ferramentas",
   "e5dff540324a66e9": ["Usar ", ["server"], " neste projeto"],
-  "a780192787ba0339": "Desativar"
+  "a780192787ba0339": "Desativar",
+  "3b7c187bf423cdc5": "Pasta de novos projetos",
+  "f662aaf0161fd06d": "Onde Novo projeto cria a pasta. Deixe vazio para usar a pasta de projetos do Heimdall.",
+  "f8304cc5b589b7ba": "Redefinir a pasta de novos projetos",
+  "b4d04077a08afcc6": "novo projeto local pasta diretório caminho onde criado"
 }

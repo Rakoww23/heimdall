@@ -23223,5 +23223,9 @@
   "2b312f76bd0e9eb9": "Ces interrupteurs ne s'appliquent qu'à ce projet. Choisissez Tous les projets pour ajouter ou modifier des serveurs.",
   "12d40edc95ccc4d7": "Vérifier la connexion et les outils",
   "e5dff540324a66e9": ["Utiliser ", ["server"], " dans ce projet"],
-  "a780192787ba0339": "Désactiver"
+  "a780192787ba0339": "Désactiver",
+  "3b7c187bf423cdc5": "Dossier des nouveaux projets",
+  "f662aaf0161fd06d": "Où Nouveau projet crée son dossier. Laissez vide pour utiliser le dossier de projets d'Heimdall.",
+  "f8304cc5b589b7ba": "Réinitialiser le dossier des nouveaux projets",
+  "b4d04077a08afcc6": "nouveau projet emplacement dossier répertoire chemin où créé"
 }

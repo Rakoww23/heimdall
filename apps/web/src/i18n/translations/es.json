@@ -23112,5 +23112,9 @@
   "2b312f76bd0e9eb9": "Los interruptores de aquí solo afectan a este proyecto. Elige Todos los proyectos para añadir o cambiar servidores.",
   "12d40edc95ccc4d7": "Comprobar conexión y herramientas",
   "e5dff540324a66e9": ["Usar ", ["server"], " en este proyecto"],
-  "a780192787ba0339": "Desactivar"
+  "a780192787ba0339": "Desactivar",
+  "3b7c187bf423cdc5": "Carpeta de proyectos nuevos",
+  "f662aaf0161fd06d": "Dónde crea su carpeta Nuevo proyecto. Déjalo vacío para usar la carpeta de proyectos de Heimdall.",
+  "f8304cc5b589b7ba": "Restablecer la carpeta de proyectos nuevos",
+  "b4d04077a08afcc6": "nuevo proyecto ubicación carpeta directorio ruta dónde crear"
 }

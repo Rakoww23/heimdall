@@ -649,6 +649,9 @@ export function useSettingsRestore(onRestored?: () => void) {
     ...(settings.addProjectBaseDirectory !== DEFAULT_UNIFIED_SETTINGS.addProjectBaseDirectory
       ? [gt`Add project base directory`]
       : []),
+    ...(settings.newProjectsDirectory !== DEFAULT_UNIFIED_SETTINGS.newProjectsDirectory
+      ? [gt`New projects folder`]
+      : []),
     ...(settings.ghqCloneLayout !== DEFAULT_UNIFIED_SETTINGS.ghqCloneLayout
       ? [gt`Clone into host folders`]
       : []),
@@ -776,6 +779,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       defaultThreadEnvMode: DEFAULT_UNIFIED_SETTINGS.defaultThreadEnvMode,
       newWorktreesStartFromOrigin: DEFAULT_UNIFIED_SETTINGS.newWorktreesStartFromOrigin,
       addProjectBaseDirectory: DEFAULT_UNIFIED_SETTINGS.addProjectBaseDirectory,
+      newProjectsDirectory: DEFAULT_UNIFIED_SETTINGS.newProjectsDirectory,
       ghqCloneLayout: DEFAULT_UNIFIED_SETTINGS.ghqCloneLayout,
       confirmThreadArchive: DEFAULT_UNIFIED_SETTINGS.confirmThreadArchive,
       confirmTerminalClose: DEFAULT_UNIFIED_SETTINGS.confirmTerminalClose,
@@ -1982,6 +1986,7 @@ export function ThreadsSettingsPanel() {
     true,
   );
   const mixedAddProjectBaseDirectory = useScopedSettingsMixed(["addProjectBaseDirectory"]);
+  const mixedNewProjectsDirectory = useScopedSettingsMixed(["newProjectsDirectory"]);
   const mixedTextGenerationModel = useScopedSettingsMixed(["textGenerationModelSelection"]);
 
   return (
@@ -2015,6 +2020,36 @@ export function ThreadsSettingsPanel() {
               placeholder={mixedAddProjectBaseDirectory ? gt`Mixed` : "~/"}
               spellCheck={false}
               aria-label={gt`Add project base directory`}
+            />
+          }
+        />
+        <SettingsRow
+          serverScoped
+          settingKeys={["newProjectsDirectory"]}
+          {...setting("new-projects-folder")}
+          description={gt`Where New project creates its folder. Leave empty to use Heimdall's own projects folder.`}
+          resetAction={
+            settings.newProjectsDirectory !== DEFAULT_UNIFIED_SETTINGS.newProjectsDirectory ? (
+              <SettingResetButton
+                ariaLabel={gt`Reset new projects folder to default`}
+                onClick={() =>
+                  updateSettings({
+                    newProjectsDirectory: DEFAULT_UNIFIED_SETTINGS.newProjectsDirectory,
+                  })
+                }
+              />
+            ) : null
+          }
+          control={
+            <DraftInput
+              size="sm"
+              className="w-full sm:w-72"
+              value={mixedNewProjectsDirectory ? "" : settings.newProjectsDirectory}
+              onCommit={(next) => updateSettings({ newProjectsDirectory: next })}
+              normalizeDraft={resolvePastedPath}
+              placeholder={mixedNewProjectsDirectory ? gt`Mixed` : "~/.t3/projects"}
+              spellCheck={false}
+              aria-label={gt`New projects folder`}
             />
           }
         />
