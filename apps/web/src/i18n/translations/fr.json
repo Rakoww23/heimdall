@@ -23208,5 +23208,7 @@
   "c98c0bfb2b865f75": "Global",
   "5a031f5b4b8069ab": "Plugin",
   "6b285ddee91572ef": "Intégré",
-  "bea347e6a1635a9d": ["Lire ", ["skill"]]
+  "bea347e6a1635a9d": ["Lire ", ["skill"]],
+  "c3ebfc215a9fee51": "Ouvrir un dossier…",
+  "f3fb0bc481b8434e": "Travailler dans n'importe quel dossier de cet ordinateur"
 }

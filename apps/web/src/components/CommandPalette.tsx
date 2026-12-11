@@ -72,6 +72,7 @@ import {
   FileSearchIcon,
   FolderGit2Icon,
   FolderIcon,
+  FolderOpenIcon,
   FolderPlusIcon,
   MessageSquareDashedIcon,
   LinkIcon,
@@ -1845,6 +1846,29 @@ function OpenCommandPaletteDialog(props: {
   };
   actionItems.push(addProjectAction);
 
+  const primaryEnvironmentPlatform = getEnvironmentBrowsePlatform(
+    environments.find((environment) => environment.environmentId === primaryEnvironmentId)
+      ?.serverConfig?.environment.platform.os,
+  );
+  // The desktop app opens the system's folder picker; elsewhere the folder browser stands in.
+  const canPickAnyFolder =
+    typeof window !== "undefined" &&
+    window.desktopBridge !== undefined &&
+    primaryEnvironmentId !== null &&
+    !(isWindowsPlatform(navigator.platform) && primaryEnvironmentPlatform === "Linux");
+  actionItems.push({
+    kind: "action",
+    value: "action:open-folder",
+    searchTerms: ["open folder", "folder", "directory", "workspace", "work in"],
+    title: gt`Open folder…`,
+    description: gt`Work in any folder on this computer`,
+    icon: <FolderOpenIcon className={ITEM_ICON_CLASS} />,
+    keepOpen: true,
+    run: async () => {
+      await openAnyFolder();
+    },
+  });
+
   if (wslAddProjectEnvironmentOption) {
     actionItems.push({
       kind: "action",
@@ -2359,6 +2383,23 @@ function OpenCommandPaletteDialog(props: {
     closeProjectView();
   };
 
+  const openAnyFolder = useStableCallback(async () => {
+    if (!canPickAnyFolder || primaryEnvironmentId === null) {
+      if (defaultAddProjectEnvironmentId === null) openAddProjectFlow();
+      else await startAddProjectBrowse(defaultAddProjectEnvironmentId);
+      return;
+    }
+    const pickedPath = await readLocalApi()
+      ?.dialogs.pickFolder()
+      .catch(() => null);
+    if (!pickedPath) return;
+    await handleAddProjectForEnvironment({
+      environmentId: primaryEnvironmentId,
+      rawCwd: pickedPath,
+      platform: primaryEnvironmentPlatform,
+      currentProjectCwd: null,
+    });
+  });
   const submitBrowseFolder = async (rawCwd: string, closeProjectView?: () => void) => {
     if (!browseEnvironmentId) return;
     if (workspaceFolder !== null) {

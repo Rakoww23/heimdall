@@ -12,6 +12,10 @@ Use the **"Applying settings for …"** selector at the top of Settings (web/des
 - Click the **layers icon** beside a server setting to inspect its inheritance chain, jump to overriding projects, or **Reset all** back to the environment default.
 - **Per-project providers**: With a project selected in **Settings → Providers**, toggling a provider enables or disables it for that project only (in either direction). Running turns finish; no new turns start on a disabled provider.
 
+## Work in any folder
+
+Run **Open folder…** from the command palette (`mod+k`). In the desktop app it opens the system folder picker; elsewhere it opens the folder browser. The folder becomes a project, or opens its existing one, and agents work inside it: they read and edit its files and run commands there.
+
 ## Pin and archive projects
 
 - **Pin**: Pinned projects sort first in project pickers, the command palette, the sidebar filter, and mobile (`mod+shift+p` on a highlighted row, or **Settings → Projects**).
