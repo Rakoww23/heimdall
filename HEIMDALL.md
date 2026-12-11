@@ -37,6 +37,7 @@ Heimdall es de uso personal: equilibrio entre calidad, velocidad y consumo.
 - `git config core.longpaths true` es necesario en Windows.
 - Instalar: `vp i`. Ejecutar: `vp run dev` → web en `http://127.0.0.1:5733`, servidor en `13773`. Abrir la URL de emparejamiento (`/pair#token=…`) que imprime el log; la raíz sola no autentica.
 - Sin Rust, el monitor de recursos se omite (solo telemetría de procesos; no bloquea).
+- **App instalable (`Heimdall (Beta).exe`):** necesita Rust con el target `x86_64-pc-windows-msvc` y las librerías Spectre de Build Tools 2022 (los dos instalados el 2026-12-10). Se construye en `C:\Users\Admin\Heimdall-app\win-unpacked` con `$env:T3CODE_DESKTOP_UNTRUSTED_BUNDLE = "true"; node scripts/build-desktop-artifact.ts --platform win --target dir --arch x64 --output-dir C:\Users\Admin\Heimdall-app` (con `%USERPROFILE%\.cargo\bin` en el `PATH`). Esa variable omite la caché de bytecode del servidor (75 archivos), que haría superar el límite de 80 archivos del paquete; el coste es un primer arranque algo más lento. El acceso directo del escritorio apunta a ese `.exe`, y la app usa los datos reales de `~/.t3/userdata`.
 - Problema conocido en esta máquina: el shim `vite-plus\bin\vp.exe` falla con "Windows error 3" al resolver la junction `data\current`. Solución temporal: anteponer `%LOCALAPPDATA%\vite-plus\data\1.9.0\bin` al `PATH`.
 
 ## Mapa de marca (dónde tocar)
