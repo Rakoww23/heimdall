@@ -156,10 +156,37 @@ Auditoría antes de implementar, contra `docs/user/` y el código. Conclusión: 
 
 - **Escritorio:** Heimdall se usa como app Electron (`vp run dev:desktop`, datos en `~/.t3/dev`). _Add project → Local folder_ abre el selector de carpetas de Windows. El servidor del escritorio no recarga código del servidor: tras cambiarlo hay que reiniciar `dev:desktop`.
 - **A · GitHub:** _Add project → GitHub repository_ lista los 100 repos más recientes de la cuenta (`gh` o token), con filtro al escribir; elegir uno pasa al paso de carpeta de destino, que ya era editable. Capacidad opcional `listRepositories` en `SourceControlProvider` (solo GitHub, REST `user/repos`) y RPC `sourceControl.listRepositories`. El móvil sigue con `owner/repo` escrito a mano.
-- **A · Carpeta nueva:** _Local folder_ con una ruta que no existe → _Create & Add_ crea la carpeta donde quieras. _New project_ (Git + README) sigue fijo en `~/.t3/projects`.
+- **A · Carpeta nueva:** _Local folder_ con una ruta que no existe → _Create & Add_ crea la carpeta donde quieras.
 - **B · Skills:** **Settings → Skills** lista cada skill con sus agentes, ruta, botón de carpeta e interruptor que escribe `disabledSkills` (lo aplican Claude, Codex y OpenCode). Usa `tools.list`, que ahora devuelve también `paths`. Solo web y escritorio. Textos traducidos a ES, DE, FR y PT-BR; el resto en inglés.
 - **C · MCP:** **Settings → Tools** se ve siempre; ya no depende de _Labs → MCP gateway_, que solo hace falta para el inicio de sesión de servidores HTTP.
 - **D · Instrucciones:** _Go to file_ (`Ctrl+P`) muestra primero el `CLAUDE.md` y `AGENTS.md` del proyecto; se abren en el visor y editor integrado.
 - **E · Agentes:** sin cambios. La supervisión ya existe: sección _Working_ (hilos activos de todos los proyectos), panel _Agents_ por hilo, _Usage_ y la política Claude First con cambio automático a Codex.
 
-**Pendiente o descartado por ahora:** tablero global de agentes (pantalla nueva, se consulta antes de diseñarla); crear, importar o exportar skills desde la interfaz (se puede pedir a Claude); estado y lista de herramientas de servidores MCP stdio; variables de entorno por proyecto; elegir carpeta para _New project_.
+**Pendiente tras la fase 4:** lo resuelto y lo que sigue pendiente está en la fase 5.
+
+## Fase 5: skills, MCP, workspace y compatibilidad (2026-12-10)
+
+- **Skills:** **Settings → Skills** crea, lee, edita, importa (carpeta local o repo de GitHub) y exporta skills. Distingue global y proyecto, y tiene interruptor por proyecto. El selector `$` del chat ya las ofrecía. `heimdall-router` llega a Claude por `--append-system-prompt-file`.
+- **MCP:** **Settings → Tools** comprueba cada servidor (botón _Check_): lo arranca como un agente, lista sus herramientas y muestra versión, si pide inicio de sesión o por qué falla, con el final de su salida y las claves ocultas como `••••`. El menú lo apaga o enciende, y con un proyecto elegido arriba cada fila tiene su interruptor para ese proyecto. Servicio `McpServerProbe`, RPC `tools.probeMcpServer`.
+- **Workspace:** _Open folder…_ en la paleta abre cualquier carpeta (selector nativo en escritorio). **Settings → Threads → New projects folder** elige dónde crea _New project_. Verificado: Claude trabaja en la carpeta del proyecto.
+- **Compatibilidad con Claude Code:** el SDK carga `user`, `project` y `local` como la CLI. Verificado con datos reales: un CLAUDE.md del proyecto llega al modelo, y los comandos y skills de los plugins activos (compound-engineering y otros) aparecen en `/`. Hooks, permisos y subagentes salen del mismo runtime; Heimdall no los reconstruye.
+- **Trampa de pruebas:** Claude Code no carga el CLAUDE.md de carpetas dentro de su directorio temporal (`%TEMP%\claude\...`), y un servidor de desarrollo arrancado desde una sesión de Claude Code hereda variables `CLAUDE_*` y `ANTHROPIC_*` que cambian su comportamiento. Para probar, quítalas antes de `vp run dev:desktop` y usa carpetas fuera de `%TEMP%`.
+
+**Pendiente:** variables de entorno seguras por proyecto. Cada proveedor arranca sus sesiones de forma distinta (Codex comparte un proceso entre hilos) y las anulaciones por proyecto no tienen aún almacén de secretos; hacerlo bien es un bloque propio. Hoy existen variables por proveedor (**Settings → Providers**) y por servidor MCP, ambas en el almacén de secretos. El selector nativo de carpetas de _Open folder…_ no se probó a mano.
+
+## Propuesta: centro de operaciones de agentes (sin implementar, se diseña con el usuario)
+
+Una pantalla, no un panel decorativo: cada dato sale de algo que el servidor ya registra, y lo que no existe se muestra como "sin datos", nunca estimado.
+
+| Bloque               | Qué muestra                                                                                                      | Fuente real                                                                          |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Jerarquía            | Claude como principal, Codex como segundo y los colaboradores (Gemini, OpenCode, Ollama), con su estado y modelo | Instancias de proveedor y su salud (`providers`), política Claude First de la fase 3 |
+| Activos ahora        | Hilos con turno en curso, por proyecto, con agente, modelo y tiempo                                              | La sección _Working_ ya los calcula                                                  |
+| Delegaciones         | Árbol tarea principal → `delegate_task` → resultado, con quién la hizo                                           | Hilos hijos que crea `OrchestratorMcpService.delegateTask`                           |
+| Bloqueos             | Hilos esperando aprobación o respuesta, turnos fallidos, MCP que no conectan                                     | Estados de turno y aprobaciones; `McpServerProbe`                                    |
+| Cambios de proveedor | Cuándo y por qué Claude pasó a Codex y la vuelta                                                                 | Eventos de la política de respaldo (fase 3)                                          |
+| Uso                  | Tokens y coste por proveedor y proyecto                                                                          | `UsageService` (lee los transcritos)                                                 |
+| Cuotas               | Restante y reinicio, solo si hay fuente configurada; si no, "sin datos"                                          | `usageLimitSources` (CLIProxy o HTTP) y los límites que informa cada proveedor       |
+| Historial            | Hilos cerrados recientes con resultado y duración                                                                | Hilos asentados                                                                      |
+
+Estética Bifröst: fondo oscuro, una franja de espectro como único acento y sin animaciones continuas. Preguntas para decidir juntos: si es una página propia o la portada de Heimdall, qué bloques van arriba, y si las acciones (detener, reintentar, cambiar de agente) viven aquí o solo enlazan al hilo.
