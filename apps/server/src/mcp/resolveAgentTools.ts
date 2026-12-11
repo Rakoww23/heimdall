@@ -56,6 +56,25 @@ const byName = (left: { readonly name: string }, right: { readonly name: string 
  * providers' own scans; one a provider's config already turns off is left out,
  * since T3 can only add "off" rules.
  */
+/** One name per place a skill lives, whatever each provider calls it (Codex says "repo"). */
+function skillScope(scope: string | undefined) {
+  switch (scope) {
+    case "project":
+    case "repo":
+      return "project";
+    case "user":
+      return "user";
+    case "plugin":
+      return "plugin";
+    case "system":
+    case "admin":
+    case "managed":
+      return "system";
+    default:
+      return undefined;
+  }
+}
+
 export function listAgentTools(input: {
   readonly settings: ServerSettings;
   readonly projectId: ProjectId | null;
@@ -63,6 +82,8 @@ export function listAgentTools(input: {
   readonly providers: ReadonlyArray<ServerProvider>;
   /** The folder the thread's agents work in; its scanned skills replace the machine's, as in the composer. */
   readonly cwd?: string | undefined;
+  /** The cwd is the home folder standing in for no project: its "project" skills are the user's. */
+  readonly cwdIsHome?: boolean;
 }): AgentToolsList {
   const project = resolveProjectSettings(input.settings, input.projectId).settings;
   const effective = applyThreadToolOverrides(project, input.overrides);
@@ -84,7 +105,13 @@ export function listAgentTools(input: {
     .toSorted(byName);
   const skills = new Map<
     string,
-    { name: string; description?: string; providers: ProviderInstanceId[]; paths: string[] }
+    {
+      name: string;
+      description?: string;
+      providers: ProviderInstanceId[];
+      paths: string[];
+      scope?: string;
+    }
   >();
   for (const provider of input.providers) {
     const workspace = provider.workspaceSnapshots?.find((snapshot) => snapshot.cwd === input.cwd);
@@ -97,6 +124,12 @@ export function listAgentTools(input: {
         providers: [],
         paths: [],
       };
+      // A project copy is the one agents in the project load, so it names the skill's scope.
+      const found = skillScope(skill.scope);
+      const scope = input.cwdIsHome === true && found === "project" ? "user" : found;
+      if (scope !== undefined && (entry.scope === undefined || scope === "project")) {
+        entry.scope = scope;
+      }
       if (!entry.providers.includes(provider.instanceId)) entry.providers.push(provider.instanceId);
       if (!entry.paths.includes(skill.path)) entry.paths.push(skill.path);
       skills.set(key, entry);

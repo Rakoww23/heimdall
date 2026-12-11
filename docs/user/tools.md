@@ -82,10 +82,22 @@ supported yet.
 
 ## Skills
 
-**Settings → Skills** lists every skill your agents found, which agents load it and where it lives.
-Turn a skill off there, or set `"disabledSkills": ["grill-me"]`. Either one hides those skills from agents on the environment. Use each skill's
-exact name. Only Claude, Codex and OpenCode apply it; other agents have no way to hide one skill, so they
-can still use it.
+**Settings → Skills** lists every skill your agents found, which agents load it and where it lives:
+**Global** (your skills folder, every project), **Project**, **Plugin** or **Built in**. Open a skill to
+read it, edit it (Global and Project skills only) or export its `SKILL.md`.
+
+- **New skill** writes a `SKILL.md`, typed in or loaded from a file, to `~/.claude/skills/<name>` or,
+  with a project selected at the top of Settings, to that project's `.claude/skills/<name>`. Claude Code
+  loads both; other agents load their own folders.
+- **Import** clones a repository (`owner/repo` on GitHub, or any Git URL) with your Git sign-in and
+  copies every folder that holds a `SKILL.md`, optionally only under one folder of the repository. A
+  skill whose folder already exists is left as it is. Skills can tell agents to run the scripts they
+  bring, so import only ones you trust.
+
+Turn a skill off there, or set `"disabledSkills": ["grill-me"]`. Either one hides those skills from
+agents on the environment. With a project selected, the switch changes that project only. Use each
+skill's exact name. Only Claude, Codex and OpenCode apply it; other agents have no way to hide one
+skill, so they can still use it.
 
 ## Per project
 

@@ -11,6 +11,11 @@ import {
   AgentToolsList,
   AgentToolsListError,
   AgentToolsListInput,
+  SkillCreateInput,
+  SkillCreateResult,
+  SkillImportInput,
+  SkillImportResult,
+  SkillLibraryError,
 } from "./agentTools.ts";
 import {
   McpAppCallToolInput,
@@ -628,6 +633,8 @@ export const WS_METHODS = {
   serverGetNpmRelease: "server.getNpmRelease",
   serverRefreshProviders: "server.refreshProviders",
   toolsList: "tools.list",
+  skillsCreate: "skills.create",
+  skillsImport: "skills.import",
   toolsAgentMcpServers: "tools.agentMcpServers",
   serverGetProviderRuntimeModeLimits: "server.getProviderRuntimeModeLimits",
   serverUpdateProvider: "server.updateProvider",
@@ -1001,6 +1008,18 @@ const WsToolsListRpc = Rpc.make(WS_METHODS.toolsList, {
   payload: AgentToolsListInput,
   success: AgentToolsList,
   error: Schema.Union([AgentToolsListError, ServerSettingsError, EnvironmentAuthorizationError]),
+});
+
+const WsSkillsCreateRpc = Rpc.make(WS_METHODS.skillsCreate, {
+  payload: SkillCreateInput,
+  success: SkillCreateResult,
+  error: Schema.Union([SkillLibraryError, EnvironmentAuthorizationError]),
+});
+
+const WsSkillsImportRpc = Rpc.make(WS_METHODS.skillsImport, {
+  payload: SkillImportInput,
+  success: SkillImportResult,
+  error: Schema.Union([SkillLibraryError, EnvironmentAuthorizationError]),
 });
 
 /** Servers the environment's agents load from their own configs, ready to add to T3's list. */
@@ -2716,6 +2735,8 @@ export const WsRpcGroup = RpcGroup.make(
   WsServerGetConfigRpc,
   WsServerRefreshProvidersRpc,
   WsToolsListRpc,
+  WsSkillsCreateRpc,
+  WsSkillsImportRpc,
   WsToolsAgentMcpServersRpc,
   WsServerUpdateProviderRpc,
   WsProviderConsumeResetCreditRpc,

@@ -210,6 +210,8 @@ export const AgentToolsSkill = Schema.Struct({
   providers: Schema.Array(ProviderInstanceId),
   /** Where the providers found it, for showing and opening. */
   paths: Schema.optionalKey(Schema.Array(Schema.String)),
+  /** Where it lives: "user" (every project), "project", "plugin" or "system" (built in). */
+  scope: Schema.optionalKey(Schema.String),
   settingsEnabled: Schema.Boolean,
   enabled: Schema.Boolean,
 });
@@ -220,6 +222,57 @@ export const AgentToolsList = Schema.Struct({
   skills: Schema.Array(AgentToolsSkill),
 });
 export type AgentToolsList = typeof AgentToolsList.Type;
+
+// ── Skill library ───────────────────────────────────────────────────
+
+/** Lowercase letters, digits and `-`, as Claude and Codex name skill folders. */
+export const SkillFolderName = TrimmedNonEmptyString.check(
+  Schema.isPattern(/^[a-z0-9][a-z0-9-]{0,63}$/),
+);
+
+/** A skill folder in `~/.claude/skills` (user) or the project's `.claude/skills`. */
+export const SkillLibraryTarget = Schema.Struct({
+  scope: Schema.Literals(["user", "project"]),
+  /** The project folder, for scope "project". */
+  cwd: Schema.optionalKey(TrimmedNonEmptyString),
+});
+export type SkillLibraryTarget = typeof SkillLibraryTarget.Type;
+
+export const SkillCreateInput = Schema.Struct({
+  ...SkillLibraryTarget.fields,
+  name: SkillFolderName,
+  contents: Schema.String,
+});
+export type SkillCreateInput = typeof SkillCreateInput.Type;
+
+export const SkillCreateResult = Schema.Struct({ path: TrimmedNonEmptyString });
+export type SkillCreateResult = typeof SkillCreateResult.Type;
+
+export const SkillImportInput = Schema.Struct({
+  ...SkillLibraryTarget.fields,
+  /** `owner/repo` on GitHub, or a Git URL. */
+  repository: TrimmedNonEmptyString,
+  /** A folder in the repository to look in; the whole repository when absent. */
+  path: Schema.optionalKey(Schema.String),
+});
+export type SkillImportInput = typeof SkillImportInput.Type;
+
+export const SkillImportResult = Schema.Struct({
+  installed: Schema.Array(
+    Schema.Struct({ name: TrimmedNonEmptyString, path: TrimmedNonEmptyString }),
+  ),
+  /** Skills left alone because a folder of that name already exists. */
+  skipped: Schema.Array(TrimmedNonEmptyString),
+});
+export type SkillImportResult = typeof SkillImportResult.Type;
+
+export class SkillLibraryError extends Schema.TaggedError<SkillLibraryError>()(
+  "SkillLibraryError",
+  {
+    message: TrimmedNonEmptyString,
+    cause: Schema.optional(Schema.Defect()),
+  },
+) {}
 
 export class AgentToolsListError extends Schema.TaggedError<AgentToolsListError>()(
   "AgentToolsListError",

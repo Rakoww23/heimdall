@@ -1,5 +1,6 @@
 import {
   AgentToolsListError,
+  type SkillLibraryTarget,
   GitCommandError,
   OrchestrationDispatchCommandError,
 } from "@t3tools/contracts";
@@ -316,6 +317,7 @@ import * as SourceControlDiscovery from "./sourceControl/SourceControlDiscovery.
 import * as OtlpEndpointCheck from "./observability/OtlpEndpointCheck.ts";
 import * as TextGenerators from "./textGeneration/TextGenerators.ts";
 import * as SourceControlRepositoryService from "./sourceControl/SourceControlRepositoryService.ts";
+import * as SkillLibrary from "./skills/SkillLibrary.ts";
 import * as SourceControlSignIn from "./sourceControl/SourceControlSignIn.ts";
 import * as SourceControlBuiltInDrivers from "./sourceControl/builtInDrivers.ts";
 import * as SourceControlProviderRegistry from "./sourceControl/SourceControlProviderRegistry.ts";
@@ -2182,6 +2184,25 @@ export const layerWsRpc = (
       const sourceControlRepositories =
         yield* SourceControlRepositoryService.SourceControlRepositoryService;
       const sourceControlSignIn = yield* SourceControlSignIn.SourceControlSignIn;
+      const skillLibrary = yield* SkillLibrary.SkillLibrary;
+      // Skill lists are cached per folder; a new skill shows once its folder is scanned again.
+      const rescanSkills = Effect.fnUntraced(function* (target: SkillLibraryTarget) {
+        const cwd =
+          target.scope === "project" && target.cwd ? target.cwd : yield* HostProcess.HomeDirectory;
+        const scanCwd = yield* projectService.workspaceScanDirectory(cwd);
+        yield* Effect.forEach(
+          (yield* providerRegistry.getProviders).filter((provider) => provider.enabled),
+          (provider) =>
+            providerRegistry.refreshWorkspaceSnapshot({
+              instanceId: provider.instanceId,
+              cwd,
+              scanCwd,
+              fresh: true,
+            }),
+          { concurrency: "unbounded", discard: true },
+        );
+        yield* providerRegistry.refresh();
+      });
       const withPullRequestViewer = pullRequests.withRoutingCredential;
       // The panel's reads for a pull request the user opened go out during a rate-limit pause.
       const openedPullRequestRead = Effect.provideService(SourceControlRateLimit.Interactive, true);
@@ -3609,6 +3630,10 @@ export const layerWsRpc = (
             Effect.andThen(peerLinkRequests.answer(input)),
           ),
         [WS_METHODS.toolsAgentMcpServers]: () => agentMcpServers.list,
+        [WS_METHODS.skillsCreate]: (input) =>
+          skillLibrary.create(input).pipe(Effect.tap(() => rescanSkills(input))),
+        [WS_METHODS.skillsImport]: (input) =>
+          skillLibrary.importFromRepository(input).pipe(Effect.tap(() => rescanSkills(input))),
         [WS_METHODS.toolsList]: Effect.fnUntraced(function* (input) {
           const thread =
             input.threadId === undefined
@@ -3624,7 +3649,8 @@ export const layerWsRpc = (
                 )).thread;
           const projectId = thread?.projectId ?? input.projectId ?? null;
           // Some providers (Claude) scan skills per folder: the thread's worktree or project root.
-          const cwd =
+          // With no project, the home folder stands in, so Claude still reports its user skills.
+          const projectCwd =
             thread?.worktreePath ??
             (projectId === null
               ? undefined
@@ -3636,25 +3662,25 @@ export const layerWsRpc = (
                     (project) => project.workspaceRoot,
                   ),
                 ));
-          if (cwd !== undefined) {
-            const scanCwd = yield* projectService.workspaceScanDirectory(cwd);
-            yield* Effect.forEach(
-              (yield* providerRegistry.getProviders).filter((provider) => provider.enabled),
-              (provider) =>
-                providerRegistry.refreshWorkspaceSnapshot({
-                  instanceId: provider.instanceId,
-                  cwd,
-                  scanCwd,
-                }),
-              { concurrency: "unbounded", discard: true },
-            );
-          }
+          const cwd = projectCwd ?? (yield* HostProcess.HomeDirectory);
+          const scanCwd = yield* projectService.workspaceScanDirectory(cwd);
+          yield* Effect.forEach(
+            (yield* providerRegistry.getProviders).filter((provider) => provider.enabled),
+            (provider) =>
+              providerRegistry.refreshWorkspaceSnapshot({
+                instanceId: provider.instanceId,
+                cwd,
+                scanCwd,
+              }),
+            { concurrency: "unbounded", discard: true },
+          );
           return listAgentTools({
             settings: yield* serverSettings.getSettings,
             projectId,
             overrides: thread?.toolOverrides,
             providers: yield* providerRegistry.getProviders,
             cwd,
+            cwdIsHome: projectCwd === undefined,
           });
         }),
         [WS_METHODS.threadHandoffOptions]: ({ threadId }) =>

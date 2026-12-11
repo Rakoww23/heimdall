@@ -2007,6 +2007,16 @@ export function createServerEnvironmentAtoms<R, E>(
       tag: WS_METHODS.mcpServerIcons,
       refreshTrigger: ({ environmentId }) => mcpServerIconInputs(environmentId),
     }),
+    /** Writes a new SKILL.md where Claude Code finds it; the server rescans providers after. */
+    skillsCreate: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:skills-create",
+      tag: WS_METHODS.skillsCreate,
+    }),
+    /** Copies a repository's skill folders where Claude Code finds them. */
+    skillsImport: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:skills-import",
+      tag: WS_METHODS.skillsImport,
+    }),
     /** Servers the environment's agents load from their own configs. */
     agentMcpServers: createEnvironmentRpcQueryAtomFamily(runtime, {
       label: "environment-data:server:agent-mcp-servers",
