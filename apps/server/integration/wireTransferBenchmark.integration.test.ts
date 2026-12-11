@@ -195,6 +195,7 @@ import * as SourceControlDiscovery from "../src/sourceControl/SourceControlDisco
 import * as SourceControlRepositoryService from "../src/sourceControl/SourceControlRepositoryService.ts";
 import * as SourceControlSignIn from "../src/sourceControl/SourceControlSignIn.ts";
 import * as SkillLibrary from "../src/skills/SkillLibrary.ts";
+import * as McpServerProbe from "../src/mcp/McpServerProbe.ts";
 import * as StorageCleanup from "../src/storageCleanup.ts";
 import * as AnalyticsService from "../src/telemetry/AnalyticsService.ts";
 import * as TerminalManager from "../src/terminal/Manager.ts";
@@ -1393,6 +1394,7 @@ const runModeBenchmark = Effect.fn("wireBench.runModeBenchmark")(function* (
         Layer.mock(SourceControlRepositoryService.SourceControlRepositoryService)({}),
         Layer.mock(SourceControlSignIn.SourceControlSignIn)({}),
         Layer.mock(SkillLibrary.SkillLibrary)({}),
+        Layer.mock(McpServerProbe.McpServerProbe)({}),
         Layer.mock(StorageCleanup.StorageCleanup)({}),
         Layer.mock(DatabaseStorage.DatabaseStorage)({}),
         Layer.mock(ThreadLaunchService.ThreadLaunchService)({}),

@@ -20603,7 +20603,6 @@
   "c8d5543577ecec87": "Anweisungen für Thread-Titel auf Standard zurücksetzen",
   "4a1a459e284d0d3e": "Titel auf wenige Wörter beschränken. Mit dem Hauptthema beginnen.",
   "66029954dc3532cb": "MCP-Server",
-  "c5f83d20a9dc96d6": "MCP-Server gelten für die gesamte Umgebung. Wähle „Alle Projekte“, um sie zu ändern.",
   "f0636125267e255b": ["Abmelden fehlgeschlagen: ", ["server"]],
   "7f29049c25857579": ["Abgemeldet von ", ["server"]],
   "50c4ca8304c74866": [["server"], " konnte nicht entfernt werden"],
@@ -23174,5 +23173,19 @@
   "6b285ddee91572ef": "Integriert",
   "bea347e6a1635a9d": [["skill"], " lesen"],
   "c3ebfc215a9fee51": "Ordner öffnen…",
-  "f3fb0bc481b8434e": "In einem beliebigen Ordner auf diesem Computer arbeiten"
+  "f3fb0bc481b8434e": "In einem beliebigen Ordner auf diesem Computer arbeiten",
+  "7f14c2136fddc859": [["server"], " prüfen"],
+  "854cb96b5177f5f0": [["count"], " Tools · ", ["seconds"], " s"],
+  "55aa84b01e00337d": [["server"], " · ", ["count"], " Tools · ", ["seconds"], " s"],
+  "e1b6d8beff7ed5a6": "Melde dich in seiner Zeile an und prüfe dann erneut.",
+  "97ab2542e8fa4bd6": "Heimdall startet den Server wie ein Agent, fragt nach seinen Tools und beendet ihn wieder.",
+  "37f5cea78e48d5ae": "Server wird gestartet und nach Tools gefragt…",
+  "52c2449d46a630b4": "Anmeldung nötig",
+  "2549549d8f617942": "Verbindung fehlgeschlagen",
+  "5608bcf22a706ac2": "Serverausgabe",
+  "b097edfca3727043": [["server"], " konnte nicht geändert werden"],
+  "2b312f76bd0e9eb9": "Die Schalter hier gelten nur für dieses Projekt. Wähle Alle Projekte, um Server hinzuzufügen oder zu ändern.",
+  "12d40edc95ccc4d7": "Verbindung und Tools prüfen",
+  "e5dff540324a66e9": [["server"], " in diesem Projekt verwenden"],
+  "a780192787ba0339": "Ausschalten"
 }

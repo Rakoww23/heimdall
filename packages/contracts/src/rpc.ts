@@ -16,6 +16,9 @@ import {
   SkillImportInput,
   SkillImportResult,
   SkillLibraryError,
+  McpServerProbeError,
+  McpServerProbeInput,
+  McpServerProbeResult,
 } from "./agentTools.ts";
 import {
   McpAppCallToolInput,
@@ -635,6 +638,7 @@ export const WS_METHODS = {
   toolsList: "tools.list",
   skillsCreate: "skills.create",
   skillsImport: "skills.import",
+  toolsProbeMcpServer: "tools.probeMcpServer",
   toolsAgentMcpServers: "tools.agentMcpServers",
   serverGetProviderRuntimeModeLimits: "server.getProviderRuntimeModeLimits",
   serverUpdateProvider: "server.updateProvider",
@@ -1014,6 +1018,12 @@ const WsSkillsCreateRpc = Rpc.make(WS_METHODS.skillsCreate, {
   payload: SkillCreateInput,
   success: SkillCreateResult,
   error: Schema.Union([SkillLibraryError, EnvironmentAuthorizationError]),
+});
+
+const WsToolsProbeMcpServerRpc = Rpc.make(WS_METHODS.toolsProbeMcpServer, {
+  payload: McpServerProbeInput,
+  success: McpServerProbeResult,
+  error: Schema.Union([McpServerProbeError, EnvironmentAuthorizationError]),
 });
 
 const WsSkillsImportRpc = Rpc.make(WS_METHODS.skillsImport, {
@@ -2737,6 +2747,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsToolsListRpc,
   WsSkillsCreateRpc,
   WsSkillsImportRpc,
+  WsToolsProbeMcpServerRpc,
   WsToolsAgentMcpServersRpc,
   WsServerUpdateProviderRpc,
   WsProviderConsumeResetCreditRpc,

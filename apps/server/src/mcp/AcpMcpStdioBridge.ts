@@ -26,6 +26,8 @@ export class AcpMcpBridgeError extends Schema.TaggedError<AcpMcpBridgeError>()(
     cause: Schema.optional(Schema.Defect()),
     /** The JSON-RPC error the server answered with, when it answered. */
     rpcError: Schema.optional(JsonRpcError),
+    /** The HTTP status of a refused request. */
+    httpStatus: Schema.optional(Schema.Number),
   },
 ) {}
 
@@ -82,7 +84,8 @@ function replyToServerRequest(envelope: JsonRpcEnvelope): unknown {
 
 export interface McpToolSessionOptions {
   readonly endpoint: string;
-  readonly authorization: string;
+  readonly authorization?: string | undefined;
+  readonly headers?: Readonly<Record<string, string>> | undefined;
   readonly clientName: string;
   readonly fetchImplementation?: (url: string, init?: RequestInit) => Promise<Response>;
 }
@@ -95,21 +98,34 @@ export interface McpToolSession {
   ) => Effect.Effect<unknown, AcpMcpBridgeError>;
 }
 
+export interface McpHttpSession extends McpToolSession {
+  /** Resolves to the JSON-RPC `result` of any request. */
+  readonly request: (method: string, params: unknown) => Effect.Effect<unknown, AcpMcpBridgeError>;
+  /** The `initialize` result. */
+  readonly initialized: unknown;
+}
+
 /**
  * One initialized MCP session over Heimdall's HTTP endpoint, terminated when
  * the scope closes. Used by the ACP terminal fallback and `t3 thread`.
  */
 export const mcpToolSession = (
   options: McpToolSessionOptions,
-): Effect.Effect<McpToolSession, AcpMcpBridgeError, Scope.Scope> => {
+): Effect.Effect<McpToolSession, AcpMcpBridgeError, Scope.Scope> => mcpHttpSession(options);
+
+/** The same session, with any request and the server's `initialize` answer. */
+export const mcpHttpSession = (
+  options: McpToolSessionOptions,
+): Effect.Effect<McpHttpSession, AcpMcpBridgeError, Scope.Scope> => {
   const fetchImplementation = options.fetchImplementation ?? fetch;
   let sessionId: string | null = null;
   let protocolVersion: string | null = null;
   let nextId = 0;
 
   const headers = () => ({
+    ...options.headers,
     accept: "application/json, text/event-stream",
-    authorization: options.authorization,
+    ...(options.authorization === undefined ? {} : { authorization: options.authorization }),
     ...(sessionId === null ? {} : { "mcp-session-id": sessionId }),
     ...(protocolVersion === null ? {} : { "mcp-protocol-version": protocolVersion }),
   });
@@ -132,6 +148,7 @@ export const mcpToolSession = (
       yield* discardResponseBody(response);
       return yield* new AcpMcpBridgeError({
         message: `Heimdall MCP endpoint responded with HTTP ${response.status}.`,
+        httpStatus: response.status,
       });
     }
     const payloads: Array<unknown> = [];
@@ -178,7 +195,7 @@ export const mcpToolSession = (
   // even when the handshake fails, and the handshake stays interruptible.
   return Effect.gen(function* () {
     yield* Effect.addFinalizer(() => terminate);
-    yield* request("initialize", {
+    const initialized = yield* request("initialize", {
       protocolVersion: MCP_PROTOCOL_VERSION,
       capabilities: {},
       clientInfo: { name: options.clientName, version: "0.0.0" },
@@ -189,7 +206,10 @@ export const mcpToolSession = (
         request("tools/call", { name: tool, arguments: args }).pipe(
           Effect.map((envelope) => envelope.result),
         ),
-    } satisfies McpToolSession;
+      request: (method, params) =>
+        request(method, params).pipe(Effect.map((envelope) => envelope.result)),
+      initialized: initialized.result,
+    } satisfies McpHttpSession;
   });
 };
 

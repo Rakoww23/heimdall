@@ -70,8 +70,14 @@ With **Settings → Labs → MCP gateway** on, T3 Code signs in to such servers 
 that gets your servers reaches them through T3 Code, which keeps the sign-in out of the agent's
 config. With it off, only Claude and Codex use `oauth`; other agents connect without it.
 
-Set `"enabled": false` on a server to switch it off without removing it. The names `t3-code` and
-`t3-code-direct` are taken by T3 Code's own servers.
+Set `"enabled": false` on a server to switch it off without removing it, or choose **Turn off** in
+its menu. With a project selected at the top of Settings, each server's switch turns it on or off for
+that project only. The names `t3-code` and `t3-code-direct` are taken by T3 Code's own servers.
+
+To see whether a server works, click its **Check** button. T3 Code starts it as an agent would (in the
+selected project's folder, with its keys), asks for its tools, stops it again and shows what it
+answered: the tools it offers, that it needs signing in, or why it failed, with the end of what a
+command server printed. Keys show as `••••` there.
 
 These servers come on top of the ones each agent loads from its own config, which T3 Code never
 edits. Claude, Codex, Grok Build, OpenCode and the ACP agents (such as Kiro and Antigravity) get

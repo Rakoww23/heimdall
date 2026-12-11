@@ -20643,7 +20643,6 @@
   "c8d5543577ecec87": "Réinitialiser les instructions de titre des fils à la valeur par défaut",
   "4a1a459e284d0d3e": "Limiter les titres à quelques mots. Commencer par le sujet principal.",
   "66029954dc3532cb": "Serveurs MCP",
-  "c5f83d20a9dc96d6": "Les serveurs MCP s'appliquent à tout l'environnement. Sélectionnez Tous les projets pour les modifier.",
   "f0636125267e255b": ["Impossible de se déconnecter de ", ["server"]],
   "7f29049c25857579": ["Déconnecté de ", ["server"]],
   "50c4ca8304c74866": ["Impossible de retirer ", ["server"]],
@@ -23210,5 +23209,19 @@
   "6b285ddee91572ef": "Intégré",
   "bea347e6a1635a9d": ["Lire ", ["skill"]],
   "c3ebfc215a9fee51": "Ouvrir un dossier…",
-  "f3fb0bc481b8434e": "Travailler dans n'importe quel dossier de cet ordinateur"
+  "f3fb0bc481b8434e": "Travailler dans n'importe quel dossier de cet ordinateur",
+  "7f14c2136fddc859": ["Vérifier ", ["server"]],
+  "854cb96b5177f5f0": [["count"], " outils · ", ["seconds"], " s"],
+  "55aa84b01e00337d": [["server"], " · ", ["count"], " outils · ", ["seconds"], " s"],
+  "e1b6d8beff7ed5a6": "Connectez-vous depuis sa ligne, puis vérifiez à nouveau.",
+  "97ab2542e8fa4bd6": "Heimdall démarre le serveur comme le ferait un agent, demande ses outils, puis l'arrête.",
+  "37f5cea78e48d5ae": "Démarrage du serveur et demande de ses outils…",
+  "52c2449d46a630b4": "Connexion requise",
+  "2549549d8f617942": "Connexion impossible",
+  "5608bcf22a706ac2": "Sortie du serveur",
+  "b097edfca3727043": ["Impossible de modifier ", ["server"]],
+  "2b312f76bd0e9eb9": "Ces interrupteurs ne s'appliquent qu'à ce projet. Choisissez Tous les projets pour ajouter ou modifier des serveurs.",
+  "12d40edc95ccc4d7": "Vérifier la connexion et les outils",
+  "e5dff540324a66e9": ["Utiliser ", ["server"], " dans ce projet"],
+  "a780192787ba0339": "Désactiver"
 }

@@ -12,7 +12,7 @@ import {
 import { useAtomValue } from "@effect/atom-react";
 import { Link } from "@tanstack/react-router";
 import { T, useGT, useMessages } from "gt-react";
-import { BuildingIcon, CheckIcon, EllipsisIcon, PlusIcon } from "lucide-react";
+import { ActivityIcon, BuildingIcon, CheckIcon, EllipsisIcon, PlusIcon } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 
 import { cn } from "../../lib/utils";
@@ -39,7 +39,9 @@ import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { Spinner } from "../ui/spinner";
+import { Switch } from "../ui/switch";
 import { toastManager } from "../ui/toast";
+import { useMcpServerCheck } from "./McpServerCheckDialog";
 import { useMcpServerDialog } from "./McpServerDialog";
 import { SettingsPageContainer, SettingsRow, SettingsSection } from "./settingsLayout";
 import { useSettingsScope } from "./SettingsScopeContext";
@@ -90,6 +92,7 @@ export function ToolsSettingsPanel() {
 
 function ToolsSections({ environmentId }: { readonly environmentId: EnvironmentId }) {
   const gt = useGT();
+  const m = useMessages();
   const { scope } = useSettingsScope();
   const settings = useAtomValue(serverEnvironment.settingsValueAtom(environmentId));
   // Changing servers and reading other agents' configs both need the providers permission.
@@ -109,14 +112,56 @@ function ToolsSections({ environmentId }: { readonly environmentId: EnvironmentI
   });
   const canWriteSettings = useEnvironmentScope(environmentId, AuthSettingsWriteScope);
   const projectScoped = scope.kind === "project" || scope.kind === "checkout";
-  // Servers are environment-wide, like the other settings a project scope can't change.
+  const project = projectScoped
+    ? scope.members.find((member) => member.environmentId === environmentId)
+    : undefined;
+  const checker = useMcpServerCheck(environmentId, project?.id);
+  // A server's definition is environment-wide; a project only switches it on or off.
   const canEdit = canManage && canWriteSettings && settings !== null && !projectScoped;
+  const save = useAtomCommand(serverEnvironment.updateSettings, { reportFailure: false });
+  const projectEntry =
+    project === undefined ? undefined : settings?.projectSettingsOverrides[project.id];
+  const projectSwitch =
+    project === undefined || !canManage || !canWriteSettings || settings === null
+      ? undefined
+      : {
+          enabled: (name: string) =>
+            projectEntry?.mcpServers?.[name]?.enabled ?? configs[name]?.enabled ?? true,
+          set: async (name: string, enabled: boolean) => {
+            const { [name]: previous, ...others } = projectEntry?.mcpServers ?? {};
+            // An override that only repeats the environment's switch is dropped.
+            const servers =
+              previous?.transport === undefined && enabled === (configs[name]?.enabled ?? true)
+                ? others
+                : { ...others, [name]: { ...previous, enabled } };
+            const { mcpServers: _servers, ...entryRest } = projectEntry ?? {};
+            const nextEntry =
+              Object.keys(servers).length > 0 ? { ...entryRest, mcpServers: servers } : entryRest;
+            const result = await save({
+              environmentId,
+              input: {
+                patch: {
+                  projectSettingsOverrides: {
+                    [project.id]: Object.keys(nextEntry).length > 0 ? nextEntry : null,
+                  },
+                },
+              },
+            });
+            if (result._tag === "Failure") {
+              toastManager.add({
+                type: "error",
+                title: gt`Couldn't change ${{ server: name }}`,
+                description: formatEnvironmentQueryError(result.cause, m),
+              });
+            }
+          },
+        };
   const editDisabledReason = !canManage
     ? undefined
     : !canWriteSettings
       ? gt`This connection lacks permission to change settings on the selected environment.`
       : projectScoped
-        ? gt`MCP servers apply to the whole environment. Select All projects to change them.`
+        ? gt`Switches here apply to this project only. Select All projects to add or change servers.`
         : undefined;
   const policy = useManagedPolicy(environmentId);
   // A locked server keeps its sign-in too: removing it would sign out, then fail to save.
@@ -151,6 +196,8 @@ function ToolsSections({ environmentId }: { readonly environmentId: EnvironmentI
           onEdit={servers.edit}
           signInNext={signInNext}
           onSignInNextHandled={() => setSignInNext(null)}
+          onCheck={(name) => void checker.check(name)}
+          projectSwitch={projectSwitch}
         />
       </SettingsSection>
       {canManage ? (
@@ -164,6 +211,7 @@ function ToolsSections({ environmentId }: { readonly environmentId: EnvironmentI
         />
       ) : null}
       {servers.dialog}
+      {checker.dialog}
     </SettingsPageContainer>
   );
 }
@@ -178,6 +226,8 @@ function McpServerRows({
   onEdit,
   signInNext,
   onSignInNextHandled,
+  onCheck,
+  projectSwitch,
 }: {
   readonly environmentId: EnvironmentId;
   readonly configs: Readonly<Record<string, McpServerConfig>>;
@@ -189,6 +239,8 @@ function McpServerRows({
   readonly onEdit: (name: string, config: McpServerConfig) => void;
   readonly signInNext: string | null;
   readonly onSignInNextHandled: () => void;
+  readonly onCheck: (name: string) => void;
+  readonly projectSwitch: McpProjectSwitch | undefined;
 }) {
   const query = useEnvironmentQuery(
     serverEnvironment.mcpGatewayServers({ environmentId, input: {} }),
@@ -311,6 +363,8 @@ function McpServerRows({
                 signInNext={signInNext === server.name}
                 onSignInNextHandled={onSignInNextHandled}
                 onRecheck={() => query.refresh()}
+                onCheck={() => onCheck(server.name)}
+                projectSwitch={projectSwitch}
               />
             )),
           ])}
@@ -362,6 +416,11 @@ function ServerGroupLabel({ group }: { readonly group: McpServerGroup }) {
   }
 }
 
+interface McpProjectSwitch {
+  readonly enabled: (name: string) => boolean;
+  readonly set: (name: string, enabled: boolean) => Promise<void>;
+}
+
 function McpGatewayServerRow({
   environmentId,
   server,
@@ -377,6 +436,8 @@ function McpGatewayServerRow({
   signInNext,
   onSignInNextHandled,
   onRecheck,
+  onCheck,
+  projectSwitch,
 }: {
   readonly environmentId: EnvironmentId;
   readonly server: McpGatewayServer;
@@ -395,6 +456,8 @@ function McpGatewayServerRow({
   readonly signInNext: boolean;
   readonly onSignInNextHandled: () => void;
   readonly onRecheck: () => void;
+  readonly onCheck: () => void;
+  readonly projectSwitch: McpProjectSwitch | undefined;
 }) {
   const gt = useGT();
   const m = useMessages();
@@ -471,7 +534,7 @@ function McpGatewayServerRow({
   }, [signInNext, offersSignIn, canManage, begin, onSignInNextHandled]);
 
   const note = mcpServerNote(server, config);
-  const turnedOff = server.unavailable === "turned-off";
+  const turnedOff = server.unavailable === "turned-off" || config?.enabled === false;
 
   const signInControl =
     server.signIn === "signed-in" ? (
@@ -508,9 +571,45 @@ function McpGatewayServerRow({
       </Button>
     ) : null;
 
+  const toggle = async () => {
+    if (config === undefined) return;
+    const result = await save({
+      environmentId,
+      input: { patch: { mcpServers: { [server.name]: { ...config, enabled: !config.enabled } } } },
+    });
+    if (result._tag === "Failure") {
+      toastManager.add({
+        type: "error",
+        title: gt`Couldn't change ${{ server: server.name }}`,
+        description: formatEnvironmentQueryError(result.cause, m),
+      });
+    }
+  };
+
   const actions = !canManage ? null : (
     <div className="flex items-center justify-end gap-1.5">
       {signInControl}
+      <SharedTooltipTrigger
+        render={
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            aria-label={gt`Check ${{ server: server.name }}`}
+            onClick={onCheck}
+          />
+        }
+        label={gt`Check connection and tools`}
+      >
+        <ActivityIcon aria-hidden />
+      </SharedTooltipTrigger>
+      {projectSwitch === undefined || config === undefined ? null : (
+        <Switch
+          size="sm"
+          checked={projectSwitch.enabled(server.name)}
+          aria-label={gt`Use ${{ server: server.name }} in this project`}
+          onCheckedChange={(enabled) => void projectSwitch.set(server.name, enabled)}
+        />
+      )}
       {config === undefined ? (
         <span aria-hidden className="inline-block size-8 shrink-0 sm:size-7" />
       ) : (
@@ -532,6 +631,9 @@ function McpGatewayServerRow({
           <MenuPopup align="end">
             <MenuItem onClick={() => onEdit(server.name, config)}>
               <T>Edit</T>
+            </MenuItem>
+            <MenuItem onClick={() => void toggle()}>
+              {config.enabled ? <T>Turn off</T> : <T>Turn on</T>}
             </MenuItem>
             <MenuItem variant="destructive" onClick={() => setRemoving("confirm")}>
               <T>Remove</T>

@@ -74,6 +74,8 @@ export function mcpServerNote(
     }
   }
 
+  // A command server reports running locally before being off; the saved switch says which.
+  if (config?.enabled === false) return { kind: "turned-off", tone: "muted" };
   if (classifyMcpServerGroup(server) === "needs-sign-in") return null;
 
   switch (server.unavailable) {

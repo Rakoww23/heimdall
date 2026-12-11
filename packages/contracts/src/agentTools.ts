@@ -223,6 +223,45 @@ export const AgentToolsList = Schema.Struct({
 });
 export type AgentToolsList = typeof AgentToolsList.Type;
 
+// ── Checking a server ───────────────────────────────────────────────
+
+export const McpServerProbeInput = Schema.Struct({
+  name: McpServerName,
+  /** Check the server as this project's sessions get it. */
+  projectId: Schema.optional(ProjectId),
+});
+export type McpServerProbeInput = typeof McpServerProbeInput.Type;
+
+export const McpServerProbeTool = Schema.Struct({
+  name: Schema.String,
+  description: Schema.optionalKey(Schema.String),
+});
+export type McpServerProbeTool = typeof McpServerProbeTool.Type;
+
+/** What Heimdall found when it started the server, as an agent would, and asked for its tools. */
+export const McpServerProbeResult = Schema.Struct({
+  status: Schema.Literals(["connected", "sign-in-required", "failed"]),
+  /** The name and version the server reported. */
+  server: Schema.optionalKey(
+    Schema.Struct({ name: Schema.String, version: Schema.optionalKey(Schema.String) }),
+  ),
+  tools: Schema.Array(McpServerProbeTool),
+  /** Why it failed, for the user. */
+  message: Schema.optionalKey(Schema.String),
+  /** The end of what a command server wrote to stderr, its secret values masked. */
+  log: Schema.optionalKey(Schema.String),
+  elapsedMs: Schema.Number,
+});
+export type McpServerProbeResult = typeof McpServerProbeResult.Type;
+
+export class McpServerProbeError extends Schema.TaggedError<McpServerProbeError>()(
+  "McpServerProbeError",
+  {
+    message: TrimmedNonEmptyString,
+    cause: Schema.optional(Schema.Defect()),
+  },
+) {}
+
 // ── Skill library ───────────────────────────────────────────────────
 
 /** Lowercase letters, digits and `-`, as Claude and Codex name skill folders. */

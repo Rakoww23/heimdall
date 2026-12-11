@@ -21854,7 +21854,6 @@
   "c8d5543577ecec87": "Сбросить инструкции для заголовков тредов к значению по умолчанию",
   "4a1a459e284d0d3e": "Заголовки в несколько слов. Начинай с главной темы.",
   "66029954dc3532cb": "MCP-серверы",
-  "c5f83d20a9dc96d6": "Серверы MCP действуют для всего окружения. Выберите «Все проекты», чтобы изменить их.",
   "f0636125267e255b": ["Не удалось выйти из ", ["server"]],
   "7f29049c25857579": ["Выполнен выход из ", ["server"]],
   "50c4ca8304c74866": ["Не удалось удалить ", ["server"]],
@@ -24578,5 +24577,19 @@
   "6b285ddee91572ef": "Built in",
   "bea347e6a1635a9d": ["Read ", ["skill"]],
   "c3ebfc215a9fee51": "Open folder…",
-  "f3fb0bc481b8434e": "Work in any folder on this computer"
+  "f3fb0bc481b8434e": "Work in any folder on this computer",
+  "7f14c2136fddc859": ["Check ", ["server"]],
+  "854cb96b5177f5f0": [["count"], " tools · ", ["seconds"], " s"],
+  "55aa84b01e00337d": [["server"], " · ", ["count"], " tools · ", ["seconds"], " s"],
+  "e1b6d8beff7ed5a6": "Sign in to it from its row, then check again.",
+  "97ab2542e8fa4bd6": "Heimdall starts the server as an agent would, asks for its tools and stops it again.",
+  "37f5cea78e48d5ae": "Starting the server and asking for its tools…",
+  "52c2449d46a630b4": "Needs sign-in",
+  "2549549d8f617942": "Couldn't connect",
+  "5608bcf22a706ac2": "Server output",
+  "b097edfca3727043": ["Couldn't change ", ["server"]],
+  "2b312f76bd0e9eb9": "Switches here apply to this project only. Select All projects to add or change servers.",
+  "12d40edc95ccc4d7": "Check connection and tools",
+  "e5dff540324a66e9": ["Use ", ["server"], " in this project"],
+  "a780192787ba0339": "Turn off"
 }

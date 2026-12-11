@@ -20520,7 +20520,6 @@
   "c8d5543577ecec87": "Restablecer las instrucciones de títulos de hilos al valor predeterminado",
   "4a1a459e284d0d3e": "Limita los títulos a unas pocas palabras. Empieza por el tema principal.",
   "66029954dc3532cb": "Servidores MCP",
-  "c5f83d20a9dc96d6": "Los servidores MCP se aplican a todo el entorno. Selecciona Todos los proyectos para cambiarlos.",
   "f0636125267e255b": ["No se pudo cerrar la sesión en ", ["server"]],
   "7f29049c25857579": ["Sesión cerrada en ", ["server"]],
   "50c4ca8304c74866": ["No se pudo quitar ", ["server"]],
@@ -23099,5 +23098,19 @@
   "6b285ddee91572ef": "Integrada",
   "bea347e6a1635a9d": ["Leer ", ["skill"]],
   "c3ebfc215a9fee51": "Abrir carpeta…",
-  "f3fb0bc481b8434e": "Trabaja en cualquier carpeta de este equipo"
+  "f3fb0bc481b8434e": "Trabaja en cualquier carpeta de este equipo",
+  "7f14c2136fddc859": ["Comprobar ", ["server"]],
+  "854cb96b5177f5f0": [["count"], " herramientas · ", ["seconds"], " s"],
+  "55aa84b01e00337d": [["server"], " · ", ["count"], " herramientas · ", ["seconds"], " s"],
+  "e1b6d8beff7ed5a6": "Inicia sesión desde su fila y vuelve a comprobarlo.",
+  "97ab2542e8fa4bd6": "Heimdall arranca el servidor como lo haría un agente, le pide sus herramientas y lo vuelve a detener.",
+  "37f5cea78e48d5ae": "Arrancando el servidor y pidiendo sus herramientas…",
+  "52c2449d46a630b4": "Requiere iniciar sesión",
+  "2549549d8f617942": "No se pudo conectar",
+  "5608bcf22a706ac2": "Salida del servidor",
+  "b097edfca3727043": ["No se pudo cambiar ", ["server"]],
+  "2b312f76bd0e9eb9": "Los interruptores de aquí solo afectan a este proyecto. Elige Todos los proyectos para añadir o cambiar servidores.",
+  "12d40edc95ccc4d7": "Comprobar conexión y herramientas",
+  "e5dff540324a66e9": ["Usar ", ["server"], " en este proyecto"],
+  "a780192787ba0339": "Desactivar"
 }

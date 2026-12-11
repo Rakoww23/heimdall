@@ -44,6 +44,7 @@ const RPC_AGGREGATES = {
   [WS_METHODS.skillsCreate]: "server",
   [WS_METHODS.skillsImport]: "server",
   [WS_METHODS.toolsAgentMcpServers]: "server",
+  [WS_METHODS.toolsProbeMcpServer]: "server",
   [WS_METHODS.serverUpdateProvider]: "server",
   [WS_METHODS.providerAuthStart]: "provider",
   [WS_METHODS.providerConsumeResetCredit]: "provider",

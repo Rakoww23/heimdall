@@ -20553,7 +20553,6 @@
   "c8d5543577ecec87": "Redefinir as instruções de título da thread para o padrão",
   "4a1a459e284d0d3e": "Mantenha os títulos com poucas palavras. Comece pelo assunto principal.",
   "66029954dc3532cb": "Servidores MCP",
-  "c5f83d20a9dc96d6": "Servidores MCP se aplicam a todo o ambiente. Selecione Todos os projetos para alterá-los.",
   "f0636125267e255b": ["Não foi possível sair de ", ["server"]],
   "7f29049c25857579": ["Você saiu de ", ["server"]],
   "50c4ca8304c74866": ["Não foi possível remover ", ["server"]],
@@ -23115,5 +23114,19 @@
   "6b285ddee91572ef": "Integrada",
   "bea347e6a1635a9d": ["Ler ", ["skill"]],
   "c3ebfc215a9fee51": "Abrir pasta…",
-  "f3fb0bc481b8434e": "Trabalhe em qualquer pasta deste computador"
+  "f3fb0bc481b8434e": "Trabalhe em qualquer pasta deste computador",
+  "7f14c2136fddc859": ["Verificar ", ["server"]],
+  "854cb96b5177f5f0": [["count"], " ferramentas · ", ["seconds"], " s"],
+  "55aa84b01e00337d": [["server"], " · ", ["count"], " ferramentas · ", ["seconds"], " s"],
+  "e1b6d8beff7ed5a6": "Entre pela linha dele e verifique de novo.",
+  "97ab2542e8fa4bd6": "O Heimdall inicia o servidor como um agente faria, pede as ferramentas dele e o encerra de novo.",
+  "37f5cea78e48d5ae": "Iniciando o servidor e pedindo as ferramentas…",
+  "52c2449d46a630b4": "Precisa entrar",
+  "2549549d8f617942": "Não foi possível conectar",
+  "5608bcf22a706ac2": "Saída do servidor",
+  "b097edfca3727043": ["Não foi possível alterar ", ["server"]],
+  "2b312f76bd0e9eb9": "Os interruptores aqui valem só para este projeto. Escolha Todos os projetos para adicionar ou alterar servidores.",
+  "12d40edc95ccc4d7": "Verificar conexão e ferramentas",
+  "e5dff540324a66e9": ["Usar ", ["server"], " neste projeto"],
+  "a780192787ba0339": "Desativar"
 }

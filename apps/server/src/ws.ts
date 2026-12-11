@@ -17,6 +17,7 @@ import * as Context from "effect/Context";
 import * as NodeHttpServerRequest from "@effect/platform-node/NodeHttpServerRequest";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as AgentMcpServers from "./mcp/AgentMcpServers.ts";
+import * as McpServerProbe from "./mcp/McpServerProbe.ts";
 import { listAgentTools } from "./mcp/resolveAgentTools.ts";
 import * as Orchestrator from "./orchestration-v2/Orchestrator.ts";
 import * as PeerClientPairing from "./peer/PeerClientPairing.ts";
@@ -2185,6 +2186,7 @@ export const layerWsRpc = (
         yield* SourceControlRepositoryService.SourceControlRepositoryService;
       const sourceControlSignIn = yield* SourceControlSignIn.SourceControlSignIn;
       const skillLibrary = yield* SkillLibrary.SkillLibrary;
+      const mcpServerProbe = yield* McpServerProbe.McpServerProbe;
       // Skill lists are cached per folder; a new skill shows once its folder is scanned again.
       const rescanSkills = Effect.fnUntraced(function* (target: SkillLibraryTarget) {
         const cwd =
@@ -3630,6 +3632,19 @@ export const layerWsRpc = (
             Effect.andThen(peerLinkRequests.answer(input)),
           ),
         [WS_METHODS.toolsAgentMcpServers]: () => agentMcpServers.list,
+        [WS_METHODS.toolsProbeMcpServer]: Effect.fnUntraced(function* (input) {
+          const project =
+            input.projectId === undefined
+              ? Option.none()
+              : yield* projectService
+                  .getById(input.projectId)
+                  .pipe(Effect.orElseSucceed(() => Option.none()));
+          return yield* mcpServerProbe.probe({
+            name: input.name,
+            projectId: input.projectId,
+            cwd: Option.isSome(project) ? project.value.workspaceRoot : undefined,
+          });
+        }),
         [WS_METHODS.skillsCreate]: (input) =>
           skillLibrary.create(input).pipe(Effect.tap(() => rescanSkills(input))),
         [WS_METHODS.skillsImport]: (input) =>

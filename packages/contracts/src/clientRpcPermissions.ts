@@ -116,6 +116,7 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.agentFeedbackAnswerRequest]: AuthOrchestrationOperateScope,
   // Skills are files on the host that every agent there loads.
   [WS_METHODS.skillsCreate]: AuthFilesystemWriteScope,
+  [WS_METHODS.toolsProbeMcpServer]: AuthProvidersManageScope,
   [WS_METHODS.skillsImport]: AuthFilesystemWriteScope,
 } as const;
 export type ClientGuardedRpcTag = keyof typeof CLIENT_GUARDED_RPC_SCOPES;

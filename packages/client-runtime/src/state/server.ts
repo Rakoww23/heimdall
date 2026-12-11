@@ -2017,6 +2017,11 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:server:skills-import",
       tag: WS_METHODS.skillsImport,
     }),
+    /** Starts a configured MCP server as an agent would and lists its tools. */
+    toolsProbeMcpServer: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:tools-probe-mcp-server",
+      tag: WS_METHODS.toolsProbeMcpServer,
+    }),
     /** Servers the environment's agents load from their own configs. */
     agentMcpServers: createEnvironmentRpcQueryAtomFamily(runtime, {
       label: "environment-data:server:agent-mcp-servers",
